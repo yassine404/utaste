@@ -5,7 +5,7 @@ interface Stockeur {
     +supprimer()
 }
 abstract class Utilisateur {
-    -nom
+    -nom : String
     -motDePasse
     -email
     -tempsDeCreation
