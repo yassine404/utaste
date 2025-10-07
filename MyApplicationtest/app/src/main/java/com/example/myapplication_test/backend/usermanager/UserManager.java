@@ -1,0 +1,63 @@
+package usermanager;
+import usermanager.users.*;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class UserManager
+{    
+
+    public static List<User> users = new ArrayList<>();
+    public static int new_id = 0;
+    private UserManager() {} //ensures singleton logic
+
+
+    public static User authenticate(String email, String pass)
+    {
+        for (User u : users)
+        {
+            if (u.getEmail().equals(email))
+            {
+                if (u.passMatch(pass))
+                {
+                    return u;
+                }
+                return null; //For more security, we simply say AUTHENTICATION FAILED, without explicitly revealing why
+            }
+        }
+        return null; //For more security, we simply say AUTHENTICATION FAILED, without explicitly revealing why
+    }
+
+    public static void addUser(String name, String pass, String email, Role role)
+    {
+        switch (role)
+        {
+            case Role.ADMIN -> users.add(new Admin(name, pass, email));
+            case Role.CHEF -> users.add(new Chef(name, pass, email));
+            case Role.WAITER -> users.add(new Waiter(name, pass, email));
+        }
+    }
+
+    public static void deleteUser(User u) // O(n)
+    {
+        users.remove(u);
+    }
+
+    public static User getUserById(int id)
+    {
+        for (User u : users)
+        {
+            if (u.getId() == id)
+            {
+                return u;
+            }
+        }
+        return null;
+    }
+
+    public static List<User> getAllUsers()
+    {
+        return users;
+    }
+
+}
