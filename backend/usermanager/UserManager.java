@@ -4,14 +4,15 @@ import usermanager.users.*;
 import java.util.ArrayList;
 import java.util.List;
 
-public class UserManager implements UserManagerInterface
-{
+public class UserManager
+{    
 
-    public List<User> users = new ArrayList<>();
+    public static List<User> users = new ArrayList<>();
     public static int new_id = 0;
+    private UserManager() {} //ensures singleton logic
 
-    @Override
-    public User authenticate(String email, String pass)
+
+    public static User authenticate(String email, String pass)
     {
         for (User u : users)
         {
@@ -27,8 +28,7 @@ public class UserManager implements UserManagerInterface
         return null; //For more security, we simply say AUTHENTICATION FAILED, without explicitly revealing why
     }
 
-    @Override
-    public void addUser(String name, String pass, String email, Role role)
+    public static void addUser(String name, String pass, String email, Role role)
     {
         switch (role)
         {
@@ -38,14 +38,12 @@ public class UserManager implements UserManagerInterface
         }
     }
 
-    @Override
-    public void deleteUser(User u) // O(n)
+    public static void deleteUser(User u) // O(n)
     {
         users.remove(u);
     }
 
-    @Override
-    public User getUserById(int id)
+    public static User getUserById(int id)
     {
         for (User u : users)
         {
@@ -57,8 +55,7 @@ public class UserManager implements UserManagerInterface
         return null;
     }
 
-    @Override
-    public List<User> getAllUsers()
+    public static List<User> getAllUsers()
     {
         return users;
     }
