@@ -2,7 +2,7 @@ package usermanager;
 
 import java.time.LocalDateTime;
 
-public abstract class User extends UserManager
+public abstract class User implements UserInterface
 {
     private String name;
     private String pass;
@@ -20,15 +20,21 @@ public abstract class User extends UserManager
         this.role = role;
         this.creationDate = LocalDateTime.now();
         this.lastModificationDate = LocalDateTime.now();
-        id = new_id++; // Will always increment, independent of if users are removed
+        id = UserManager.new_id++; // Will always increment, independent of if users are removed
     }
 
     //get
+    @Override
     public String getName() {return this.name;};
+    @Override
     public String getEmail() {return this.email;};
+    @Override
     public LocalDateTime getCreationDate() {return this.creationDate;};
+    @Override
     public LocalDateTime getLastModificationDate() {return this.lastModificationDate;};
+    @Override
     public Role getRole() {return this.role;};
+    @Override
     public int getId() {return this.id;}
 
     //set
@@ -45,11 +51,6 @@ public abstract class User extends UserManager
 
     //methods
     protected boolean passMatch(String pass) {return (this.pass).equals(pass);};
-
-    public void disconnect()
-    {
-        // to implement in AndroidStudio
-    }
 
 
 }
