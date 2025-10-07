@@ -7,12 +7,24 @@
     android:layout_height="match_parent"
     tools:context=".Chef_Activity">
 
+    <androidx.appcompat.widget.Toolbar
+        android:id="@+id/toolbarC"
+        android:layout_width="409dp"
+        android:layout_height="wrap_content"
+        android:background="?attr/colorPrimary"
+        android:minHeight="?attr/actionBarSize"
+        android:theme="?attr/actionBarTheme"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
     <TextView
-        android:id="@+id/textView2"
-        android:layout_width="204dp"
-        android:layout_height="71dp"
-        android:text="Welcome Chef"
+        android:id="@+id/textView4"
+        android:layout_width="164dp"
+        android:layout_height="90dp"
+        android:text="Welcome chef"
         android:textAlignment="center"
+        android:textAllCaps="false"
         android:textSize="20sp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"

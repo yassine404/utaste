@@ -59,10 +59,7 @@ public class Login_Activity extends AppCompatActivity {
         });
     }
     private String getRoleForCredentials(String email, String password) {
-        if(email.equals("admin@example.com") && password.equals("pass")) return "Administrateur";
-        if(email.equals("chef@example.com") && password.equals("pass")) return "ChefCuisinier";
-        if(email.equals("serveur@example.com") && password.equals("pass")) return "Serveur";
-        return null; // authentification échouée
+        if ()
     }
 
 }
