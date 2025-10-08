@@ -1,4 +1,4 @@
-package usermanager;
+package com.example.myapplication_test.backend.usermanager;
 
 import java.time.LocalDateTime;
 
@@ -44,9 +44,9 @@ public abstract class User implements UserInterface
         run.run();
     }
 
-    protected void changeName(String n) {modify(() -> this.name = n);}
-    protected void changePass(String n) {modify(() -> this.pass = n);}
-    protected void changeEmail(String n) {modify(() -> this.email = n);}
+    public void changeName(String n) {modify(() -> this.name = n);}
+    public void changePass(String n) {modify(() -> this.pass = n);}
+    public void changeEmail(String n) {modify(() -> this.email = n);}
     
 
     //methods

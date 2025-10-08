@@ -1,4 +1,9 @@
-import usermanager.*;
+package com.example.myapplication_test.backend;
+
+
+import com.example.myapplication_test.backend.usermanager.Role;
+import com.example.myapplication_test.backend.usermanager.User;
+import com.example.myapplication_test.backend.usermanager.UserManager;
 
 public class Test
 {

@@ -13,6 +13,9 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.example.myapplication_test.backend.usermanager.Role;
+import com.example.myapplication_test.backend.usermanager.UserManager;
+
 public class Login_Activity extends AppCompatActivity {
 
     @Override
@@ -20,6 +23,11 @@ public class Login_Activity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_login);
+
+        UserManager.addUser("admin", "admin-pwd", "admin@example.com", Role.ADMIN);
+        UserManager.addUser("chef", "chef-pwd", "chef@example.com", Role.CHEF);
+        UserManager.addUser("waiter1", "waiter-pwd", "waiter1@example.com", Role.WAITER);
+        UserManager.addUser("waiter2", "waiter-pwd", "waiter2@example.com", Role.WAITER);
 
         EditText Temail = findViewById(R.id.email);
         EditText Tpassword = findViewById(R.id.pwd);
@@ -32,21 +40,24 @@ public class Login_Activity extends AppCompatActivity {
                 view -> {
                     String email = Temail.getText().toString().trim();
                     String password = Tpassword.getText().toString().trim();
-                    String role = getRoleForCredentials(email,password);
+
                     if (email.isEmpty() || password.isEmpty()) {
                         Terreur.setText("veuillez remplir tous les champs");
                         Terreur.setVisibility(TextView.VISIBLE);
                     }
-                    if(role == null) {
-                        // afficher erreur
-                    } else if(role.equals("Administrateur")) {
-                        startActivity(new Intent(this, Admin_Activity.class));
-                    } else if(role.equals("ChefCuisinier")) {
-                        startActivity(new Intent(this, Chef_Activity.class));
-                    } else if(role.equals("Serveur")) {
-                        startActivity(new Intent(this, Waiter_Activity.class));
+                    else {
+                        Role role = getRoleForCredentials(email,password);
+                        if(role == null) {
+                            Terreur.setText("email or password incorrect");
+                            Terreur.setVisibility(TextView.VISIBLE);
+                        } else if(role == Role.ADMIN) {
+                            startActivity(new Intent(this, Admin_Activity.class));
+                        } else if(role == Role.CHEF) {
+                            startActivity(new Intent(this, Chef_Activity.class));
+                        } else if(role == Role.WAITER) {
+                            startActivity(new Intent(this, Waiter_Activity.class));
+                        }
                     }
-
                 }
         );
 
@@ -58,8 +69,8 @@ public class Login_Activity extends AppCompatActivity {
             return insets;
         });
     }
-    private String getRoleForCredentials(String email, String password) {
-        if ()
+    private Role getRoleForCredentials(String email, String password) {
+        return UserManager.authenticate(email, password) != null ? UserManager.authenticate(email, password).getRole() : null;
     }
 
 }

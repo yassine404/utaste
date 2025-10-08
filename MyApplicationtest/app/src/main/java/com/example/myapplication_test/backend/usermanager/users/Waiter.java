@@ -1,5 +1,7 @@
-package usermanager.users;
-import usermanager.*;
+package com.example.myapplication_test.backend.usermanager.users;
+import com.example.myapplication_test.backend.usermanager.*;
+
+
 
 public class Waiter extends User
 {

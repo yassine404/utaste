@@ -1,4 +1,4 @@
-package usermanager;
+package com.example.myapplication_test.backend.usermanager;
 
 public enum Role {
     ADMIN,

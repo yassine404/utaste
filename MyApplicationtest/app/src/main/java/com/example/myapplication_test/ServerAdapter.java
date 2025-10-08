@@ -10,18 +10,21 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.example.myapplication_test.backend.usermanager.User;
+
 import java.util.List;
 
 public class ServerAdapter extends RecyclerView.Adapter<ServerAdapter.ServerViewHolder> {
-    private List<Serveur> serveurs;
+    private List<User> users;
     private OnServerActionListener listener;
     public interface OnServerActionListener {
-        void onEdit(Serveur serveur,int position);
-        void onDelete(Serveur serveur);
+        void onEdit(User users,int position);
+
+        void onDelete(User users, int position);
     }
 
-    public  ServerAdapter(List<Serveur> serveurs, OnServerActionListener listener){
-        this.serveurs = serveurs;
+    public  ServerAdapter(List<User> users, OnServerActionListener listener){
+        this.users = users;
         this.listener = listener;
     }
 
@@ -36,16 +39,16 @@ public class ServerAdapter extends RecyclerView.Adapter<ServerAdapter.ServerView
 
     @Override
     public void onBindViewHolder(@NonNull ServerAdapter.ServerViewHolder holder, int position) {
-        Serveur s = serveurs.get(position);
+        User s = users.get(position);
         Log.d("ServerAdapter", "Item position " + position + ", email: " + s.getEmail());
         holder.tvEmail.setText(s.getEmail());
         holder.btnEdit.setOnClickListener(v -> listener.onEdit(s, holder.getBindingAdapterPosition()));
-        holder.btnDelete.setOnClickListener(v -> listener.onDelete(s));
+        holder.btnDelete.setOnClickListener(v -> listener.onDelete(s,holder.getBindingAdapterPosition()));
     }
 
     @Override
     public int getItemCount() {
-        return serveurs.size();
+        return users.size();
     }
 
     static class ServerViewHolder extends RecyclerView.ViewHolder {

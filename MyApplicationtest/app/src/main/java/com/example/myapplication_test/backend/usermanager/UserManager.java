@@ -1,5 +1,9 @@
-package usermanager;
-import usermanager.users.*;
+package com.example.myapplication_test.backend.usermanager;
+
+
+import com.example.myapplication_test.backend.usermanager.users.Admin;
+import com.example.myapplication_test.backend.usermanager.users.Chef;
+import com.example.myapplication_test.backend.usermanager.users.Waiter;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -32,9 +36,9 @@ public class UserManager
     {
         switch (role)
         {
-            case Role.ADMIN -> users.add(new Admin(name, pass, email));
-            case Role.CHEF -> users.add(new Chef(name, pass, email));
-            case Role.WAITER -> users.add(new Waiter(name, pass, email));
+            case ADMIN -> users.add(new Admin(name, pass, email));
+            case CHEF -> users.add(new Chef(name, pass, email));
+            case WAITER -> users.add(new Waiter(name, pass, email));
         }
     }
 
