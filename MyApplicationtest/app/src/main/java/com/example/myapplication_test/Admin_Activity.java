@@ -43,7 +43,7 @@ public class Admin_Activity extends AppCompatActivity {
 
 
 
-        users = UserManager.getAllUsers(); // méthode qui récupère la liste depuis le serveur
+        users = UserManager.getAllUsers();
 
         RecyclerView recyclerView = findViewById(R.id.rvServers);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
@@ -51,19 +51,21 @@ public class Admin_Activity extends AppCompatActivity {
 
         adapter = new ServerAdapter(users, new ServerAdapter.OnServerActionListener() {
             @Override
-            public void onEdit(User users, int position) {
+            public void onEdit(User user, int position) {
                 Intent intent = new Intent(Admin_Activity.this,EditServeurActivity.class);
-                intent.putExtra("email", users.getEmail());
-                intent.putExtra("name", users.getName());
-                intent.putExtra("role", users.getRole());
+                intent.putExtra("email", user.getEmail());
+                intent.putExtra("name", user.getName());
+                intent.putExtra("role", user.getRole());
                 intent.putExtra("position", position);
                 startActivityForResult(intent,REQUEST_CODE_EDIT_SERVER);
            }
 
             @Override
-            public void onDelete(User users, int position) {
-                UserManager.deleteUser(users);
-                adapter.notifyItemRemoved(position);
+            public void onDelete(User user, int position) {
+                UserManager.deleteUser(user);
+                users.remove(user);
+                adapter.notifyDataSetChanged();
+
             }
         });
 
@@ -75,6 +77,14 @@ public class Admin_Activity extends AppCompatActivity {
 
 
         recyclerView.setAdapter(adapter);
+
+        Button btnLogout = findViewById(R.id.btnLogout);
+        btnLogout.setOnClickListener(view -> {
+            Intent intent = new Intent(Admin_Activity.this,Login_Activity.class);
+            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+            startActivity(intent);
+            finish();
+        });
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
@@ -103,15 +113,21 @@ public class Admin_Activity extends AppCompatActivity {
 
             // Ajouter le nouveau serveur à la liste et mettre à jour l’affichage
             if (position == -1) {
+                assert role != null;
                 addUser(name,password,email,role);
 
+                Log.d("Admin_Activity", "onActivityResult - avant clear users taille: " + users.size());
 
-                //backend.UserManager.addUser(name,pass,email,role);
+                Log.d("Admin_Activity", "onActivityResult - après clear + addAll users taille: " + users.size());
+                adapter.notifyDataSetChanged();
+
             }else {
                 User user = users.get(position);
                 user.changeName(name);
                 user.changeEmail(email);
-                user.changePass(password);
+                if (password != null && !password.isEmpty()) {
+                    user.changePass(password);
+                }
             }
                 adapter.notifyItemChanged(position);
             }

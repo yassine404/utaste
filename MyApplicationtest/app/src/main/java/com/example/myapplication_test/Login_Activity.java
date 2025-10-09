@@ -14,6 +14,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.example.myapplication_test.backend.usermanager.Role;
+import com.example.myapplication_test.backend.usermanager.User;
 import com.example.myapplication_test.backend.usermanager.UserManager;
 
 public class Login_Activity extends AppCompatActivity {
@@ -23,12 +24,12 @@ public class Login_Activity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_login);
-
-        UserManager.addUser("admin", "admin-pwd", "admin@example.com", Role.ADMIN);
-        UserManager.addUser("chef", "chef-pwd", "chef@example.com", Role.CHEF);
-        UserManager.addUser("waiter1", "waiter-pwd", "waiter1@example.com", Role.WAITER);
-        UserManager.addUser("waiter2", "waiter-pwd", "waiter2@example.com", Role.WAITER);
-
+        if (UserManager.getAllUsers().isEmpty()) {
+            UserManager.addUser("admin", "admin-pwd", "admin@example.com", Role.ADMIN);
+            UserManager.addUser("chef", "chef-pwd", "chef@example.com", Role.CHEF);
+            UserManager.addUser("waiter1", "waiter-pwd", "waiter1@example.com", Role.WAITER);
+            UserManager.addUser("waiter2", "waiter-pwd", "waiter2@example.com", Role.WAITER);
+        }
         EditText Temail = findViewById(R.id.email);
         EditText Tpassword = findViewById(R.id.pwd);
         @SuppressLint({"MissingInflatedId", "LocalSuppress"})
@@ -46,16 +47,20 @@ public class Login_Activity extends AppCompatActivity {
                         Terreur.setVisibility(TextView.VISIBLE);
                     }
                     else {
+                        User authenticatedUser = UserManager.authenticate(email,password);
                         Role role = getRoleForCredentials(email,password);
                         if(role == null) {
                             Terreur.setText("email or password incorrect");
                             Terreur.setVisibility(TextView.VISIBLE);
-                        } else if(role == Role.ADMIN) {
-                            startActivity(new Intent(this, Admin_Activity.class));
-                        } else if(role == Role.CHEF) {
-                            startActivity(new Intent(this, Chef_Activity.class));
-                        } else if(role == Role.WAITER) {
-                            startActivity(new Intent(this, Waiter_Activity.class));
+                        } else{
+                            SessionManager.currentUser = authenticatedUser;
+                            if(role == Role.ADMIN) {
+                                startActivity(new Intent(this, Admin_Activity.class));
+                            } else if(role == Role.CHEF) {
+                                startActivity(new Intent(this, Chef_Activity.class));
+                            } else if(role == Role.WAITER) {
+                                startActivity(new Intent(this, Waiter_Activity.class));
+                            }
                         }
                     }
                 }

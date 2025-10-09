@@ -2,12 +2,15 @@ package com.example.myapplication_test;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.InputType;
 import android.view.MenuItem;
+import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.RadioGroup;
 
 import androidx.activity.EdgeToEdge;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -16,7 +19,7 @@ import androidx.core.view.WindowInsetsCompat;
 import com.example.myapplication_test.backend.usermanager.Role;
 
 public class EditServeurActivity extends AppCompatActivity {
-
+    String newPassword = null;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -32,8 +35,10 @@ public class EditServeurActivity extends AppCompatActivity {
         EditText etPwd = findViewById(R.id.etPwd);
         Button btnSave = findViewById(R.id.btnSave);
         RadioGroup rgRole = findViewById(R.id.rgRole);
+        Button btnchangepwd = findViewById(R.id.btnChangePassword);
 
         Intent intent = getIntent();
+        int position = intent.getIntExtra("position", -1);
         if (intent != null) {
             String email = intent.getStringExtra("email");
             String nom = intent.getStringExtra("name");
@@ -52,11 +57,21 @@ public class EditServeurActivity extends AppCompatActivity {
             }
         }
 
+        if (position == -1) {
+
+            etPwd.setVisibility(View.VISIBLE);
+            btnchangepwd.setVisibility(View.GONE);
+        } else {
+
+            etPwd.setVisibility(View.GONE);
+            btnchangepwd.setVisibility(View.VISIBLE);
+
+        }
+
         btnSave.setOnClickListener(view -> {
             String email = etEmail.getText().toString().trim();
             String nom = etName.getText().toString().trim();
-            String password = etPwd.getText().toString().trim();
-            int position = intent.getIntExtra("position",-1);
+            String password = (newPassword != null) ? newPassword : etPwd.getText().toString().trim();
             int checkedId = rgRole.getCheckedRadioButtonId();
             Role role = null;
             if (checkedId == R.id.rolea) {
@@ -66,11 +81,16 @@ public class EditServeurActivity extends AppCompatActivity {
             } else if (checkedId == R.id.rolew) {
                 role = Role.WAITER;
             }
-// Utilise 'role' pour créer l'objet ou l'envoyer au backend
-
-
             if (email.isEmpty()) {
                 etEmail.setError("Email requis");
+                return;
+            }
+            if (nom.isEmpty()) {
+                etName.setError("Nom requis");
+                return;
+            }
+            if (position == -1 && password.isEmpty()) {  // création, mot de passe obligatoire
+                etPwd.setError("Mot de passe requis");
                 return;
             }
 
@@ -83,6 +103,24 @@ public class EditServeurActivity extends AppCompatActivity {
             resultIntent.putExtra("role", role);
             setResult(RESULT_OK, resultIntent);
             finish();
+        });
+
+        btnchangepwd.setOnClickListener(view -> {
+            // Affiche une boîte de dialogue pour saisir le nouveau mot de passe
+            AlertDialog.Builder builder = new AlertDialog.Builder(this);
+            builder.setTitle("Changer le mot de passe");
+
+            final EditText input = new EditText(this);
+            input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+            builder.setView(input);
+
+            builder.setPositiveButton("Valider", (dialog, which) -> {
+                newPassword = input.getText().toString();
+
+            });
+            builder.setNegativeButton("Annuler", (dialog, which) -> dialog.cancel());
+
+            builder.show();
         });
 
 

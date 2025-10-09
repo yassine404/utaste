@@ -7,6 +7,7 @@ import com.example.myapplication_test.backend.usermanager.users.Waiter;
 
 import java.util.ArrayList;
 import java.util.List;
+import android.util.Log;
 
 public class UserManager
 {    
@@ -40,11 +41,13 @@ public class UserManager
             case CHEF -> users.add(new Chef(name, pass, email));
             case WAITER -> users.add(new Waiter(name, pass, email));
         }
+        Log.d("UserManager", "addUser called, users size: " + users.size());
     }
 
     public static void deleteUser(User u) // O(n)
     {
         users.remove(u);
+        Log.d("UserManager", "deleteUser called, users size: " + users.size());
     }
 
     public static User getUserById(int id)
@@ -61,7 +64,7 @@ public class UserManager
 
     public static List<User> getAllUsers()
     {
-        return users;
+        Log.d("UserManager", "getAllUsers called, users size: " + users.size());return users;
     }
 
 }
