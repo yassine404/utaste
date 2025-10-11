@@ -1,21 +1,113 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:orientation="vertical"
     tools:context=".Chef_Activity">
 
-    <TextView
-        android:id="@+id/textView2"
-        android:layout_width="204dp"
-        android:layout_height="71dp"
-        android:text="Welcome Chef"
-        android:textAlignment="center"
-        android:textSize="20sp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
-</androidx.constraintlayout.widget.ConstraintLayout>
+    <androidx.appcompat.widget.Toolbar
+        android:id="@+id/toolbarC"
+        android:layout_width="409dp"
+        android:layout_height="wrap_content"
+        android:background="?attr/colorPrimary"
+        android:minHeight="?attr/actionBarSize"
+        android:theme="?attr/actionBarTheme" />
+
+    <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <LinearLayout
+            android:orientation="vertical"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="16dp">
+
+            <!-- Section Authentification et mot de passe -->
+            <Button
+                android:id="@+id/btnChangePassword"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Changer mon mot de passe" />
+
+            <!-- Section Recettes -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Gestion des recettes"
+                android:textStyle="bold"
+                android:textSize="18sp"
+                android:paddingTop="16dp"/>
+
+            <Button
+                android:id="@+id/btnCreateRecipe"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Créer une recette" />
+
+            <Button
+                android:id="@+id/btnEditRecipe"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Modifier une recette" />
+
+            <Button
+                android:id="@+id/btnDeleteRecipe"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Supprimer une recette" />
+
+            <!-- Section Ingrédients -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Gestion des ingrédients"
+                android:textStyle="bold"
+                android:textSize="18sp"
+                android:paddingTop="16dp"/>
+
+            <Button
+                android:id="@+id/btnAddIngredient"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Ajouter un ingrédient (QR code)" />
+
+            <Button
+                android:id="@+id/btnEditIngredient"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Modifier quantité ingrédient" />
+
+            <Button
+                android:id="@+id/btnDeleteIngredient"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Supprimer un ingrédient" />
+
+            <!-- Section Informations nutritionnelles -->
+            <Button
+                android:id="@+id/btnNutritionInfo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Infos nutritionnelles (OpenFoodFacts)" />
+
+            <Button
+                android:id="@+id/btnCalorieSummary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Calculer le bilan nutritionnel" />
+
+            <!-- Déconnexion -->
+            <Button
+                android:id="@+id/btnLogout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Se déconnecter"
+                android:paddingTop="24dp"/>
+        </LinearLayout>
+    </ScrollView>
+
+</LinearLayout>
