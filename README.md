@@ -11,7 +11,8 @@ uTaste est une application Android de gestion de restaurant offrant un contrôle
 ### Les mises à jour
 - **Ajout** d'une interface utilisateur de base à l'aide d'Android Studio
 - **Ajout** d'une page de connexion pour l'administrateur, le chef et le serveur
-- **Création** du backend de base (Java) et **implémentation** de la fonctionnalité de connexion de compte
+- **Création** du backend de base (Java)
+- **implémentation** de la fonctionnalité de connexion de compte
 - **Implémentation** de la gestion des utilisateurs pour l'administrateur (ajout, modification, suppression)
 - **Implémentation** du changement de mot de passe pour Chef et Serveur
 - **Création** du système de gestion de session
