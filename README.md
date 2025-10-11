@@ -89,4 +89,4 @@ Le dossier MateriauxSupplementaires contient :
 
 ## Version
 
-Livrable 1 - Tag: `livrable-1`
+Livrable 1 - Tag: `deliverable-1`
