@@ -1,0 +1,115 @@
+@startuml uTaste_diagramme_d_activite_global
+
+|Main|
+start
+:Open application;
+
+:Enter email 
+and password;
+
+:Validate fields;
+
+if (Fields\nempty?) then (yes)
+  :Display error\n"Fill all\nfields";
+  stop
+endif
+
+-[hidden]->
+:Call\nUserManager.authenticate();
+
+if (Authentication\nsuccessful?) then (no)
+  :Display error\n"Incorrect email\nor password";
+  stop
+endif
+
+-[hidden]->
+:Store user in\nSessionManager;
+
+:Retrieve user role;
+
+if (Role?) then (ADMIN)
+  
+  :Access\nAdmin interface;
+  
+  partition "Admin Features" {
+    fork
+      :View user list;
+    fork again
+      :Add a user;
+      :Open\nEditServeurActivity;
+      :Enter name, email,\npassword, role;
+      if (Validation\nOK?) then (yes)
+        :UserManager.addUser();
+        :Refresh\nlist;
+      else (no)
+        :Display validation\nerrors;
+      endif
+    fork again
+      :Edit a user;
+      :Open\nEditServeurActivity\nwith data;
+      :Modify\ninformation;
+      if (Validation\nOK?) then (yes)
+        :Update User;
+        :Refresh item;
+      else (no)
+        :Display validation\nerrors;
+      endif
+    fork again
+      :Delete a user;
+      :UserManager.deleteUser();
+      :Remove from list;
+      :Refresh\ndisplay;
+    fork again
+      :Log out;
+      :Return to\nLogin_Activity;
+      stop
+    endfork
+  }
+  
+elseif (Role?) then (CHEF)
+  
+  :Access\nChef interface;
+  
+  partition "Chef Features" {
+    fork
+      :Change\npassword;
+      :Display input\ndialog;
+      :Enter new\npassword;
+      if (Password\nnot empty?) then (yes)
+        :currentUser.changePass();
+      else (no)
+        :Display error;
+      endif
+    fork again
+      :Log out;
+      :Return to\nLogin_Activity;
+      stop
+    endfork
+  }
+  
+else (WAITER)
+  
+  :Access\nWaiter interface;
+  
+  partition "Waiter Features" {
+    fork
+      :Change\npassword;
+      :Display input\ndialog;
+      :Enter new\npassword;
+      if (Password\nnot empty?) then (yes)
+        :currentUser.changePass();
+      else (no)
+        :Display error;
+      endif
+    fork again
+      :Log out;
+      :Return to\nLogin_Activity;
+      stop
+    endfork
+  }
+  
+endif
+
+stop
+
+@enduml

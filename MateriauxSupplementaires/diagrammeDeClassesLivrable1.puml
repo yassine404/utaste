@@ -1,0 +1,78 @@
+@startuml uTaste_diagramme_de_classes_livrable_1
+
+enum Role {
+  ADMIN
+  CHEF
+  WAITER
+}
+
+interface UserInterface {
+  +getName(): String
+  +getEmail(): String
+  +getCreationDate(): LocalDateTime
+  +getLastModificationDate(): LocalDateTime
+  +getRole(): Role
+  +getId(): int
+}
+
+abstract class User {
+  -name: String
+  -pass: String
+  -email: String
+  -creationDate: LocalDateTime {readOnly}
+  -lastModificationDate: LocalDateTime
+  -role: Role {readOnly}
+  -id: int {readOnly}
+  
+  +User(name: String, pass: String, email: String, role: Role)
+  +getName(): String
+  +getEmail(): String
+  +getCreationDate(): LocalDateTime
+  +getLastModificationDate(): LocalDateTime
+  +getRole(): Role
+  +getId(): int
+  +changeName(n: String): void
+  +changePass(n: String): void
+  +changeEmail(n: String): void
+  #passMatch(pass: String): boolean
+  -modify(run: Runnable): void
+}
+
+class Admin {
+  +Admin(name: String, pass: String, email: String)
+}
+
+class Chef {
+  +Chef(name: String, pass: String, email: String)
+}
+
+class Waiter {
+  +Waiter(name: String, pass: String, email: String)
+}
+
+class UserManager {
+  +{static} users: List<User>
+  +{static} new_id: int
+  
+  -UserManager()
+  +{static} authenticate(email: String, pass: String): User
+  +{static} addUser(name: String, pass: String, email: String, role: Role): void
+  +{static} deleteUser(u: User): void
+  +{static} getUserById(id: int): User
+  +{static} getAllUsers(): List<User>
+}
+
+class SessionManager {
+  +{static} currentUser: User
+}
+
+UserInterface <|.. User
+User <|-- Admin
+User <|-- Chef
+User <|-- Waiter
+User "0..*" -- "1" Role : has >
+UserManager ..> User : manages
+UserManager ..> Role : uses
+SessionManager ..> User : references
+
+@enduml

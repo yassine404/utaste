@@ -1,0 +1,163 @@
+@startuml uTaste_diagramme_de_classes_global
+
+interface Storage {
+  +add(): void
+  +modify(): void
+  +delete(): void
+}
+
+enum Role {
+  ADMIN
+  CHEF
+  WAITER
+}
+
+interface UserInterface {
+  +getName(): String
+  +getEmail(): String
+  +getCreationDate(): LocalDateTime
+  +getLastModificationDate(): LocalDateTime
+  +getRole(): Role
+  +getId(): int
+}
+
+abstract class User {
+  -name: String
+  -pass: String
+  -email: String
+  -creationDate: LocalDateTime {readOnly}
+  -lastModificationDate: LocalDateTime
+  -role: Role {readOnly}
+  -id: int {readOnly}
+  
+  +User(name: String, pass: String, email: String, role: Role)
+  +getName(): String
+  +getEmail(): String
+  +getCreationDate(): LocalDateTime
+  +getLastModificationDate(): LocalDateTime
+  +getRole(): Role
+  +getId(): int
+  +changeName(n: String): void
+  +changePass(n: String): void
+  +changeEmail(n: String): void
+  +disconnect(): void
+  #passMatch(pass: String): boolean
+  -modify(run: Runnable): void
+}
+
+class Admin {
+  +Admin(name: String, pass: String, email: String)
+  +changeProfile(): void
+  +createWaiter(): void
+  +deleteWaiter(): void
+  +resetDatabase(): void
+  +resetPassword(): void
+}
+
+class Chef {
+  +Chef(name: String, pass: String, email: String)
+  +createRecipe(): void
+  +modifyRecipe(): void
+  +deleteRecipe(): void
+  +getNutritionalInfo(): void
+}
+
+class Waiter {
+  +Waiter(name: String, pass: String, email: String)
+  +displayRecipes(): void
+  +recordSale(): void
+}
+
+class UserManager {
+  +{static} users: List<User>
+  +{static} new_id: int
+  
+  -UserManager()
+  +{static} authenticate(email: String, pass: String): User
+  +{static} addUser(name: String, pass: String, email: String, role: Role): void
+  +{static} deleteUser(u: User): void
+  +{static} getUserById(id: int): User
+  +{static} getAllUsers(): List<User>
+}
+
+class SessionManager {
+  +{static} currentUser: User
+}
+
+class Recipe {
+  -ingredients: List<Ingredient>
+  -caloricBalance: double
+  -carbohydrates: double
+  -proteins: double
+  -fats: double
+  
+  +addIngredient(ingredient: Ingredient): void
+  +modifyIngredient(ingredient: Ingredient): void
+  +deleteIngredient(ingredient: Ingredient): void
+  -calculateRecipeInfo(): void
+  +getRecipeInfo(): String
+  +add(): void
+  +modify(): void
+  +delete(): void
+}
+
+class Ingredient {
+  -caloricBalance: double
+  -carbohydrates: double
+  -proteins: double
+  -fats: double
+  +quantity: double
+  
+  +getCaloricBalance(): double
+  +getCarbohydrates(): double
+  +getProteins(): double
+  +getFats(): double
+}
+
+class Summary {
+  -waiter: Waiter
+  -sales: List<Sale>
+  -averages: Map<String, Double>
+  
+  +addSale(sale: Sale): void
+  +modifySale(sale: Sale): void
+  +deleteSale(sale: Sale): void
+  -calculateAverage(): void
+  +add(): void
+  +modify(): void
+  +delete(): void
+}
+
+class Sale {
+  +rating: double
+  +feedback: String
+  +recipe: Recipe
+  +waiter: Waiter
+  
+  +getRating(): double
+  +getFeedback(): String
+}
+
+UserInterface <|.. User
+User <|-- Admin
+User <|-- Chef
+User <|-- Waiter
+User "0..*" -- "1" Role : has >
+
+UserManager ..> User : manages
+UserManager ..> Role : uses
+SessionManager ..> User : references
+
+Storage <|.. Recipe
+Storage <|.. Summary
+
+Recipe "1" o-- "1..*" Ingredient : contains >
+
+Summary "1" o-- "0..*" Sale : tracks >
+Sale "*" --> "1" Recipe : references >
+Sale "*" --> "1" Waiter : made by >
+Summary "*" --> "1" Waiter : for >
+
+Chef "1" -- "0..*" Recipe : creates >
+
+@enduml
