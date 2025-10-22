@@ -53,7 +53,7 @@ public class Waiter_Activity extends AppCompatActivity {
                     return;
                 }
                 // Appelle la méthode pour changer le mot de passe (backend ou local)
-                user.changePass(newPassword);
+                user.changePass(this, newPassword);
             });
 
             builder.setNegativeButton("Annuler", (dialog, which) -> dialog.cancel());

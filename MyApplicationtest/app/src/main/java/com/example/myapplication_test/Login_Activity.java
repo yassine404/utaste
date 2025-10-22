@@ -24,11 +24,13 @@ public class Login_Activity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_login);
-        if (UserManager.getAllUsers().isEmpty()) {
-            UserManager.addUser("admin", "admin-pwd", "admin@example.com", Role.ADMIN);
-            UserManager.addUser("chef", "chef-pwd", "chef@example.com", Role.CHEF);
-            UserManager.addUser("waiter1", "waiter-pwd", "waiter1@example.com", Role.WAITER);
-            UserManager.addUser("waiter2", "waiter-pwd", "waiter2@example.com", Role.WAITER);
+
+        UserManager.loadUsersFromDB(this);
+        if (UserManager.getAllUsers().isEmpty()) { //default accounts if database is empty or reset
+            UserManager.addUser(this, "admin", "admin-pwd", "admin@example.com", Role.ADMIN);
+            UserManager.addUser(this, "chef", "chef-pwd", "chef@example.com", Role.CHEF);
+            UserManager.addUser(this, "waiter1", "waiter-pwd", "waiter1@example.com", Role.WAITER);
+            UserManager.addUser(this, "waiter2", "waiter-pwd", "waiter2@example.com", Role.WAITER);
         }
         EditText Temail = findViewById(R.id.email);
         EditText Tpassword = findViewById(R.id.pwd);
