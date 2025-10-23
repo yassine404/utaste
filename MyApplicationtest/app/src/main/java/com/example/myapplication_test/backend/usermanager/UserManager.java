@@ -80,14 +80,14 @@ public class UserManager
         cnt.put(what, n);
         db.getWritableDatabase().update(DBHandler.USERS,
                 cnt,
-                "ID = ?",
+                "id = ?",
                 new String[] {String.valueOf(user.getId())});
 
         cnt = new ContentValues();
         cnt.put(DBHandler.USER_LASTMODIFICATIONDATE, ((LocalDateTime) user.getLastModificationDate()).format(formatter));
         db.getWritableDatabase().update(DBHandler.USERS,
                 cnt,
-                "ID = ?",
+                "id = ?",
                 new String[] {String.valueOf(user.getId())});
         db.close();
     }
@@ -96,9 +96,9 @@ public class UserManager
     {
         DBHandler db = DBHandler.getInstance(context);
         db.getWritableDatabase().delete(DBHandler.USERS,
-                "ID = ?",
+                "id = ?",
                 new String[] {String.valueOf(u.getId())});
-        users.remove(u);
+        users.removeIf(user -> user.getId() == u.getId());
         db.close();
         Log.d("UserManager", "deleteUser called, users size: " + users.size());
     }

@@ -1,0 +1,86 @@
+package com.example.myapplication_test.backend.recipemanager;
+
+import android.content.ContentValues;
+import android.content.Context;
+import android.util.Log;
+
+import com.example.myapplication_test.backend.database.DBHandler;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+
+public class RecipeManager {
+    public static List<Recipe> recipes = new ArrayList<>();
+    public static int new_id = 0;
+    private RecipeManager() {} //ensures singleton logic
+
+    public static void loadRecipesFromDB(Context context) {
+        recipes.clear();
+
+        DBHandler db = DBHandler.getInstance(context);
+        List<Recipe> dbRecipes = db.getAllRecipes();
+
+        recipes.addAll(dbRecipes);
+
+        for (Recipe u : recipes)
+        {
+            if(new_id < u.getId()) {new_id=u.getId();}
+        }
+        new_id++;
+
+        Log.d("RecipeManager", "Recipes loaded from DB: " + recipes.size() + " with new id: "+new_id);
+    }
+
+    public static void addRecipe(Context context, String name, HashMap<Integer, Integer> ingredients, String image)
+    {
+        DBHandler db = DBHandler.getInstance(context);
+        recipes.add(new Recipe(name, ingredients, image));
+        db.insert(DBHandler.RECIPES, name, ingredients, image);
+        new_id++;
+        db.close();
+        Log.d("RecipeManager", "addRecipe called, recipes size: " + recipes.size());
+    }
+
+    public static void modifyRecipe(Context context, Recipe recipe, String what, String n)
+    {
+        DBHandler db = DBHandler.getInstance(context);
+        ContentValues cnt = new ContentValues();
+
+        cnt.put(what, n);
+        db.getWritableDatabase().update(DBHandler.RECIPES,
+                cnt,
+                "id = ?",
+                new String[] {String.valueOf(recipe.getId())});
+
+        db.close();
+    }
+
+    public static void deleteRecipe(Context context, Recipe recipe)
+    {
+        DBHandler db = DBHandler.getInstance(context);
+        db.getWritableDatabase().delete(DBHandler.RECIPES,
+                "id = ?",
+                new String[] {String.valueOf(recipe.getId())});
+        recipes.removeIf(r -> r.getId() == recipe.getId());
+        db.close();
+        Log.d("RecipeManager", "deleteRecipe called, recipes size: " + recipes.size());
+    }
+
+    public static Recipe getRecipeById(int id)
+    {
+        for (Recipe recipe : recipes)
+        {
+            if (recipe.getId() == id)
+            {
+                return recipe;
+            }
+        }
+        return null;
+    }
+
+    public static List<Recipe> getAllRecipes()
+    {
+        Log.d("RecipeManager", "getAllRecipes called, recipes size: " + recipes.size());return recipes;
+    }
+}

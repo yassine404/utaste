@@ -5,9 +5,15 @@ import android.content.Context;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
+import android.util.Log;
 
+import com.example.myapplication_test.backend.recipemanager.Ingredient;
+import com.example.myapplication_test.backend.recipemanager.IngredientManager;
+import com.example.myapplication_test.backend.recipemanager.Recipe;
+import com.example.myapplication_test.backend.recipemanager.RecipeManager;
 import com.example.myapplication_test.backend.usermanager.Role;
 import com.example.myapplication_test.backend.usermanager.User;
+import com.example.myapplication_test.backend.usermanager.UserManager;
 import com.example.myapplication_test.backend.usermanager.users.Admin;
 import com.example.myapplication_test.backend.usermanager.users.Chef;
 import com.example.myapplication_test.backend.usermanager.users.Waiter;
@@ -16,6 +22,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 
 
@@ -41,7 +48,19 @@ public class DBHandler extends SQLiteOpenHelper
     public static final String USER_ROLE = "role";
 
     //RECIPES
-    //public static final String TABLE_RECIPES = "recipes";
+    public static final String RECIPES = "recipes";
+    public static final String RECIPE_ID = "id";
+    public static final String RECIPE_NAME = "name";
+    public static final String RECIPE_IMAGE = "image";
+
+    public static final String RECIPE_ITEM_N_QTITY = "ingredients_and_quantity";
+
+    //INGREDIENTS
+    public static final String INGREDIENTS = "ingredients";
+    public static final String INGREDIENT_ID = "id";
+    public static final String INGREDIENT_NAME = "name";
+    public static final String INGREDIENT_BARCODE = "barcode";
+
 
     private DBHandler(Context context) {
         super(context, DATABASE_NAME, null, DATABASE_VERSION);
@@ -76,22 +95,42 @@ public class DBHandler extends SQLiteOpenHelper
                 ")";
         db.execSQL(CR_TABLE_USERS);
 
-//        String CR_TABLE_RECIPES = "CREATE TABLE " +
-//                USERS +
-//                "("+
-//                COLUMN_ID +
-//                " INTEGER PRIMARY KEY," +
-//                COLUMN_PRODUCTNAME+
-//                " TEXT," +
-//                COLUMN_SKU +
-//                " INTEGER" +
-//                ")";
-//        db.execSQL(CR_TABLE_RECIPES);
+        String CR_TABLE_RECIPES = "CREATE TABLE " +
+                RECIPES +
+                "("+
+                RECIPE_ID +
+                " INTEGER PRIMARY KEY," +
+                RECIPE_NAME +
+                " TEXT," +
+                RECIPE_ITEM_N_QTITY +
+                " TEXT," +
+                RECIPE_IMAGE +
+                " TEXT" +
+                ")";
+        db.execSQL(CR_TABLE_RECIPES);
+
+
+        String CR_TABLE_INGREDIENTS = "CREATE TABLE " +
+                INGREDIENTS +
+                "("+
+                INGREDIENT_ID +
+                " INTEGER PRIMARY KEY," +
+                INGREDIENT_NAME +
+                " TEXT," +
+                INGREDIENT_BARCODE +
+                " TEXT" +
+                ")";
+        db.execSQL(CR_TABLE_INGREDIENTS);
     }
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
         db.execSQL("DROP TABLE IF EXISTS " + USERS);
+        db.execSQL("DROP TABLE IF EXISTS " + RECIPES);
+        db.execSQL("DROP TABLE IF EXISTS " + INGREDIENTS);
+        UserManager.users.clear();
+        RecipeManager.recipes.clear();
+        IngredientManager.ingredients.clear();
         onCreate(db);
     }
 
@@ -111,6 +150,15 @@ public class DBHandler extends SQLiteOpenHelper
                 cnt.put(USER_CREATIONDATE, ((LocalDateTime) args[3]).format(formatter));
                 cnt.put(USER_LASTMODIFICATIONDATE, ((LocalDateTime) args[4]).format(formatter));
                 cnt.put(USER_ROLE, (String) args[5]);
+            }
+            case RECIPES -> {
+                cnt.put(RECIPE_NAME, (String) args[0]);
+                cnt.put(RECIPE_ITEM_N_QTITY, (String) args[1]);
+                cnt.put(RECIPE_IMAGE, (String) args[2]);
+            }
+            case INGREDIENTS -> {
+                cnt.put(INGREDIENT_NAME, (String) args[0]);
+                cnt.put(INGREDIENT_BARCODE, (String) args[1]);
             }
         }
         db.insert(table, null, cnt);
@@ -152,9 +200,68 @@ public class DBHandler extends SQLiteOpenHelper
     }
 
 
+    public List<Recipe> getAllRecipes() {
+        List<Recipe> recipeList = new ArrayList<>();
+        SQLiteDatabase db = this.getReadableDatabase();
+
+        Cursor cursor = db.query(DBHandler.RECIPES, null, null, null, null, null, null);
+
+        if (cursor.moveToFirst()) {
+            do {
+                int id = cursor.getInt(cursor.getColumnIndexOrThrow(DBHandler.RECIPE_ID));
+                String name = cursor.getString(cursor.getColumnIndexOrThrow(DBHandler.RECIPE_NAME));
+                String item_n_q = cursor.getString(cursor.getColumnIndexOrThrow(DBHandler.RECIPE_ITEM_N_QTITY));
+                String image = cursor.getString(cursor.getColumnIndexOrThrow(DBHandler.RECIPE_IMAGE));
+
+                //String to HashMap algorithm -> string format: {<key>=<value>, <key>=<value>, <key>=<value>}
+                HashMap<Integer, Integer> item_n_q_hashmap = new HashMap<>();
+                item_n_q = item_n_q.substring(1, item_n_q.length()-1); //remove parentheses
+                String[] pairs = item_n_q.split(", "); // splits ingredients
+
+                for (String pair : pairs)
+                {
+                    String[] couple = pair.split("=");
+                    item_n_q_hashmap.put(Integer.parseInt(couple[0]), Integer.parseInt(couple[1]));
+                }
+
+
+                recipeList.add(new Recipe(id, name, item_n_q_hashmap, image));
+            } while (cursor.moveToNext());
+        }
+
+        cursor.close();
+        db.close();
+        return recipeList;
+    }
+
+    public List<Ingredient> getAllIngredients() {
+        List<Ingredient> ingredientList = new ArrayList<>();
+        SQLiteDatabase db = this.getReadableDatabase();
+
+        Cursor cursor = db.query(DBHandler.INGREDIENTS, null, null, null, null, null, null);
+
+        if (cursor.moveToFirst()) {
+            do {
+                int id = cursor.getInt(cursor.getColumnIndexOrThrow(DBHandler.INGREDIENT_ID));
+                String name = cursor.getString(cursor.getColumnIndexOrThrow(DBHandler.INGREDIENT_NAME));
+                String barcode = cursor.getString(cursor.getColumnIndexOrThrow(DBHandler.INGREDIENT_BARCODE));
+
+                Ingredient ingredient = new Ingredient(id, name, barcode);
+
+                ingredientList.add(ingredient);
+            } while (cursor.moveToNext());
+        }
+
+        cursor.close();
+        db.close();
+        return ingredientList;
+    }
+
+
     public void deleteENTIREDatabase(Context context) //warning, irreversible
     {
         context.deleteDatabase(DATABASE_NAME);
+        Log.d("DBHandler", "Deleted database. Running new database version: "+DATABASE_VERSION);
     }
 
 }

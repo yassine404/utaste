@@ -13,6 +13,8 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.example.myapplication_test.backend.recipemanager.IngredientManager;
+import com.example.myapplication_test.backend.recipemanager.RecipeManager;
 import com.example.myapplication_test.backend.usermanager.Role;
 import com.example.myapplication_test.backend.usermanager.User;
 import com.example.myapplication_test.backend.usermanager.UserManager;
@@ -25,6 +27,8 @@ public class Login_Activity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_login);
 
+        IngredientManager.loadIngredientsFromDB(this);
+        RecipeManager.loadRecipesFromDB(this);
         UserManager.loadUsersFromDB(this);
         if (UserManager.getAllUsers().isEmpty()) { //default accounts if database is empty or reset
             UserManager.addUser(this, "admin", "admin-pwd", "admin@example.com", Role.ADMIN);
