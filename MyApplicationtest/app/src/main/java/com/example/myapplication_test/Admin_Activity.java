@@ -30,6 +30,7 @@ public class Admin_Activity extends AppCompatActivity {
     private static final int REQUEST_CODE_EDIT_SERVER = 1;
     private  List<User> users ;
     private ServerAdapter adapter;
+    
 
     private Context this_context = this;
 
