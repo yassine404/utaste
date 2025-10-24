@@ -17,7 +17,7 @@ public class Recipe implements RecipeInterface{
         this.name = name;
         this.ingredients = ingredients;
         this.image = image;
-        id = RecipeManager.new_id++;
+        this.id = ++RecipeManager.new_id;
     }
 
     //loading from db constructor

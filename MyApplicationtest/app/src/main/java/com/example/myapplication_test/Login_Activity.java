@@ -3,6 +3,7 @@ package com.example.myapplication_test;
 import android.annotation.SuppressLint;
 import android.content.Intent;
 import android.os.Bundle;
+import android.util.Log;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
@@ -36,6 +37,7 @@ public class Login_Activity extends AppCompatActivity {
             UserManager.addUser(this, "waiter1", "waiter-pwd", "waiter1@example.com", Role.WAITER);
             UserManager.addUser(this, "waiter2", "waiter-pwd", "waiter2@example.com", Role.WAITER);
         }
+
         EditText Temail = findViewById(R.id.email);
         EditText Tpassword = findViewById(R.id.pwd);
         @SuppressLint({"MissingInflatedId", "LocalSuppress"})

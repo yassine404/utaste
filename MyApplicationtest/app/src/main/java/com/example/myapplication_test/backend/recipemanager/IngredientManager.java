@@ -61,10 +61,11 @@ public class IngredientManager {
 
     public static void addIngredient(Context context, String name, String barcode)
     {
+        if (ingredients.isEmpty()) new_id = 0;
         DBHandler db = DBHandler.getInstance(context);
         ingredients.add(new Ingredient(name, barcode));
         db.insert(DBHandler.INGREDIENTS, name, barcode);
-        new_id++;
+        //new_id++;
         db.close();
         Log.d("IngredientManager", "addIngredient called, ingredients size: " + ingredients.size());
     }

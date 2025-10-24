@@ -153,7 +153,7 @@ public class DBHandler extends SQLiteOpenHelper
             }
             case RECIPES -> {
                 cnt.put(RECIPE_NAME, (String) args[0]);
-                cnt.put(RECIPE_ITEM_N_QTITY, (String) args[1]);
+                cnt.put(RECIPE_ITEM_N_QTITY, (String) args[1].toString());
                 cnt.put(RECIPE_IMAGE, (String) args[2]);
             }
             case INGREDIENTS -> {

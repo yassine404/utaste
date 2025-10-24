@@ -24,7 +24,7 @@ public abstract class User implements UserInterface
         this.role = role;
         this.creationDate = LocalDateTime.now();
         this.lastModificationDate = LocalDateTime.now();
-        id = UserManager.new_id++; // Will always increment, independent of if users are removed
+        id = ++UserManager.new_id; // Will always increment, independent of if users are removed
     }
 //loading from db constructor
     public User(int id, String name, String pass, String email, Role role, LocalDateTime creationDate, LocalDateTime lastModificationDate)

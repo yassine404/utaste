@@ -34,10 +34,11 @@ public class RecipeManager {
 
     public static void addRecipe(Context context, String name, HashMap<Integer, Integer> ingredients, String image)
     {
+        if (recipes.isEmpty()) new_id = 0;
         DBHandler db = DBHandler.getInstance(context);
         recipes.add(new Recipe(name, ingredients, image));
         db.insert(DBHandler.RECIPES, name, ingredients, image);
-        new_id++;
+        //new_id++;
         db.close();
         Log.d("RecipeManager", "addRecipe called, recipes size: " + recipes.size());
     }

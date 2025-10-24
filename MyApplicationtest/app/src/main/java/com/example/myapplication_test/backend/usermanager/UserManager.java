@@ -60,6 +60,7 @@ public class UserManager
 
     public static void addUser(Context context, String name, String pass, String email, Role role)
     {
+        if (users.isEmpty()) new_id = 0;
         DBHandler db = DBHandler.getInstance(context);
         switch (role)
         {
@@ -68,7 +69,7 @@ public class UserManager
             case WAITER -> users.add(new Waiter(name, pass, email));
         }
         db.insert(DBHandler.USERS, name, pass, email, LocalDateTime.now(), LocalDateTime.now(), role.name());
-        new_id++;
+        //new_id++;
         db.close();
         Log.d("UserManager", "addUser called, users size: " + users.size());
     }
