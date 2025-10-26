@@ -10,8 +10,11 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
-import com.example.myapplication_test.backend.testfron.Recipe;
-import com.example.myapplication_test.backend.testfron.RecipeManager;
+import com.example.myapplication_test.backend.recipemanager.Recipe;
+import com.example.myapplication_test.backend.recipemanager.RecipeManager;
+import com.example.myapplication_test.backend.recipemanager.IngredientManager;
+
+import java.util.ArrayList;
 import java.util.List;
 
 public class RecipeListActivity extends AppCompatActivity {
@@ -27,6 +30,10 @@ public class RecipeListActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_recipe_list);
 
+        // Charger les données depuis SQLite au démarrage
+        IngredientManager.loadIngredientsFromDB(this);
+        RecipeManager.loadRecipesFromDB(this);
+
         androidx.appcompat.widget.Toolbar toolbar = findViewById(R.id.toolbarR);
         setSupportActionBar(toolbar);
         getSupportActionBar().setDisplayHomeAsUpEnabled(true);
@@ -34,7 +41,7 @@ public class RecipeListActivity extends AppCompatActivity {
         recyclerView = findViewById(R.id.rvRecipes);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
 
-        recipes = RecipeManager.getAllRecipes();
+        recipes = new ArrayList<>(RecipeManager.getAllRecipes());
         adapter = new RecipeAdapter(recipes, new RecipeAdapter.Listener() {
             @Override
             public void onEdit(Recipe recipe) {
@@ -45,14 +52,14 @@ public class RecipeListActivity extends AppCompatActivity {
             public void onDelete(Recipe recipe) {
                 onDeleteRecipe(recipe);
             }
+
             @Override
             public void onIngredientsClick(Recipe recipe) {
                 Intent intent = new Intent(RecipeListActivity.this, IngredientsActivity.class);
-                intent.putExtra("recipeName", recipe.getName());
+                intent.putExtra("recipeId", recipe.getId()); // Utiliser l'ID au lieu du nom
                 startActivity(intent);
             }
         });
-
 
         recyclerView.setAdapter(adapter);
 
@@ -62,7 +69,7 @@ public class RecipeListActivity extends AppCompatActivity {
             startActivityForResult(intent, REQUEST_CODE_ADD_RECIPE);
         });
 
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v,insets) -> {
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             int left = insets.getInsets(WindowInsetsCompat.Type.systemBars()).left;
             int top = insets.getInsets(WindowInsetsCompat.Type.systemBars()).top;
             int right = insets.getInsets(WindowInsetsCompat.Type.systemBars()).right;
@@ -74,12 +81,12 @@ public class RecipeListActivity extends AppCompatActivity {
 
     private void onEditRecipe(Recipe recipe) {
         Intent intent = new Intent(this, EditRecipeActivity.class);
-        intent.putExtra("recipeName", recipe.getName());
+        intent.putExtra("recipeId", recipe.getId()); // Utiliser l'ID au lieu du nom
         startActivityForResult(intent, REQUEST_CODE_ADD_RECIPE);
     }
 
     private void onDeleteRecipe(Recipe recipe) {
-        RecipeManager.deleteRecipe(recipe.getName());
+        RecipeManager.deleteRecipe(this, recipe); // Passer le contexte et l'objet Recipe
         recipes.remove(recipe);
         adapter.notifyDataSetChanged();
     }
@@ -88,8 +95,9 @@ public class RecipeListActivity extends AppCompatActivity {
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == REQUEST_CODE_ADD_RECIPE && resultCode == RESULT_OK) {
+
             recipes.clear();
-            recipes.addAll(RecipeManager.getAllRecipes());
+            recipes.addAll(new ArrayList<>(RecipeManager.getAllRecipes()));
             adapter.notifyDataSetChanged();
         }
     }

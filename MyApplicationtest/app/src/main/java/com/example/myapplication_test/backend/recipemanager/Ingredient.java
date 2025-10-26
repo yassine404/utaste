@@ -17,7 +17,7 @@ public class Ingredient implements IngredientInterface {
     {
         this.name = name;
         this.barcode = barcode;
-        this.id = UserManager.new_id++;
+        this.id = ++IngredientManager.new_id;
     }
     //loading from db constructor
     public Ingredient(int id, String name, String barcode)

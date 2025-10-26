@@ -15,18 +15,25 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.example.myapplication_test.backend.testfron.Ingredient;
-import com.example.myapplication_test.backend.testfron.RecipeRepository;
+import com.example.myapplication_test.backend.recipemanager.Ingredient;
+import com.example.myapplication_test.backend.recipemanager.IngredientManager;
+import com.example.myapplication_test.backend.recipemanager.Recipe;
+import com.example.myapplication_test.backend.recipemanager.RecipeManager;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class IngredientsActivity extends AppCompatActivity implements IngredientsAdapter.Listener {
 
     private RecyclerView recyclerView;
     private IngredientsAdapter adapter;
-    private List<Ingredient> ingredients;
+    private List<Ingredient> ingredients; // Liste simple d'ingrédients
+    private HashMap<Integer, Integer> quantitiesMap; // Map des quantités
     private TextView tvEmpty;
-    private String recipeName;  // stocke le nom de la recette utilisée
+    private int recipeId;
+    private Recipe recipe;
 
     @SuppressLint("MissingInflatedId")
     @Override
@@ -35,39 +42,68 @@ public class IngredientsActivity extends AppCompatActivity implements Ingredient
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_ingredients);
 
-        // Récupère le nom de la recette depuis l’intent
-        recipeName = getIntent().getStringExtra("recipeName");
-        Log.d("DebugRecipe", "Nom recette reçu dans IngredientsActivity : " + recipeName);
+        // Récupère l'ID de la recette
+        recipeId = getIntent().getIntExtra("recipeId", -1);
 
-        // Charge les ingrédients à partir du RecipeRepository (singleton)
-        // TODO: Récupérer les ingrédients depuis SQLite via DAO
-        ingredients = RecipeRepository.getInstance().getIngredients(recipeName);
-        Log.d("DebugRecipe", "Nombre d’ingrédients chargés : " + ingredients.size());
+        if (recipeId == -1) {
+            Log.e("IngredientsActivity", "ID de recette invalide");
+            finish();
+            return;
+        }
+
+        // Charger la recette
+        recipe = RecipeManager.getRecipeById(recipeId);
+
+        if (recipe == null) {
+            Log.e("IngredientsActivity", "Recette non trouvée");
+            finish();
+            return;
+        }
+
+        // Charger les ingrédients
+        loadIngredients();
 
         // Configure le RecyclerView
         recyclerView = findViewById(R.id.rvIngredients);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
         tvEmpty = findViewById(R.id.tvEmptyIngredients);
 
-        adapter = new IngredientsAdapter(ingredients, this);
+        adapter = new IngredientsAdapter(ingredients, quantitiesMap, this);
         recyclerView.setAdapter(adapter);
 
         updateListVisibility();
 
-        // Bouton d’ajout d’un ingrédient
+        // Bouton d'ajout
         Button btnAddIngredient = findViewById(R.id.btnAddIngredient);
         btnAddIngredient.setOnClickListener(v -> {
             Intent intent = new Intent(this, AddEditIngredientActivity.class);
-            intent.putExtra("recipeName", recipeName);
+            intent.putExtra("recipeId", recipeId);
             startActivityForResult(intent, 101);
         });
 
-        // Gestion dynamique des marges
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+    }
+
+    private void loadIngredients() {
+        ingredients = new ArrayList<>();
+        quantitiesMap = new HashMap<>();
+
+        // Copier la map des quantités
+        quantitiesMap.putAll(recipe.getIngredientsReference());
+
+        // Charger les objets Ingredient
+        for (Integer ingredientId : quantitiesMap.keySet()) {
+            Ingredient ingredient = IngredientManager.getIngredientById(ingredientId);
+            if (ingredient != null) {
+                ingredients.add(ingredient);
+            }
+        }
+
+        Log.d("IngredientsActivity", "Ingrédients chargés : " + ingredients.size());
     }
 
     private void updateListVisibility() {
@@ -83,16 +119,21 @@ public class IngredientsActivity extends AppCompatActivity implements Ingredient
     @Override
     public void onEdit(Ingredient ingredient) {
         Intent intent = new Intent(this, AddEditIngredientActivity.class);
-        intent.putExtra("recipeName", recipeName);
-        intent.putExtra("ingredient", ingredient);
+        intent.putExtra("recipeId", recipeId);
+        intent.putExtra("ingredientId", ingredient.getId());
+        intent.putExtra("currentQuantity", quantitiesMap.get(ingredient.getId()));
         startActivityForResult(intent, 101);
     }
 
     @Override
     public void onDelete(Ingredient ingredient) {
-        RecipeRepository.getInstance().removeIngredient(recipeName, ingredient);
-        // TODO: Supprimer un ingrédient de la base SQLite via DAO
+        // Supprimer de la recette
+        recipe.removeIngredient(this, ingredient.getId());
+
+        // Supprimer localement
         ingredients.remove(ingredient);
+        quantitiesMap.remove(ingredient.getId());
+
         adapter.notifyDataSetChanged();
         updateListVisibility();
     }
@@ -102,12 +143,11 @@ public class IngredientsActivity extends AppCompatActivity implements Ingredient
         super.onActivityResult(requestCode, resultCode, data);
 
         if (requestCode == 101 && resultCode == RESULT_OK) {
-            // Recharge les ingrédients depuis le repository
-            ingredients = RecipeRepository.getInstance().getIngredients(recipeName);
-            adapter.setIngredients(ingredients); // ajoute cette méthode dans ton adaptateur
-            adapter.notifyDataSetChanged();
+            // Recharger
+            recipe = RecipeManager.getRecipeById(recipeId);
+            loadIngredients();
 
-            Log.d("IngredientsActivity", "Liste après refresh (" + recipeName + ") -> " + ingredients.size());
+            adapter.setIngredients(ingredients, quantitiesMap);
             adapter.notifyDataSetChanged();
             updateListVisibility();
         }
@@ -115,6 +155,6 @@ public class IngredientsActivity extends AppCompatActivity implements Ingredient
 
     @Override
     public void onItemClick(Ingredient ingredient) {
-        // (facultatif) gestion d’un clic sur un ingrédient
+        // facultatif
     }
 }

@@ -31,8 +31,9 @@
             android:id="@+id/etIngredientQuantity"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:inputType="numberDecimal"
-            android:hint="Quantité (%)" />
+            android:inputType="number"
+            android:hint="Quantité" />
+
 
         <!-- Bouton pour enregistrer -->
         <Button

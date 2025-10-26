@@ -32,13 +32,14 @@ public class RecipeManager {
         Log.d("RecipeManager", "Recipes loaded from DB: " + recipes.size() + " with new id: "+new_id);
     }
 
-    public static void addRecipe(Context context, String name, HashMap<Integer, Integer> ingredients, String image)
+    public static void addRecipe(Context context, String name, HashMap<Integer, Integer> ingredients, String image,  String description)
     {
+        if(recipes.isEmpty()) new_id = 0;
         DBHandler db = DBHandler.getInstance(context);
-        recipes.add(new Recipe(name, ingredients, image));
-        db.insert(DBHandler.RECIPES, name, ingredients, image);
-        new_id++;
-        db.close();
+        recipes.add(new Recipe(name, ingredients, image, description));
+        db.insert(DBHandler.RECIPES, name, ingredients, image, description);
+        //new_id++;
+        //db.close();
         Log.d("RecipeManager", "addRecipe called, recipes size: " + recipes.size());
     }
 
@@ -53,7 +54,7 @@ public class RecipeManager {
                 "id = ?",
                 new String[] {String.valueOf(recipe.getId())});
 
-        db.close();
+        //db.close();
     }
 
     public static void deleteRecipe(Context context, Recipe recipe)
@@ -63,7 +64,7 @@ public class RecipeManager {
                 "id = ?",
                 new String[] {String.valueOf(recipe.getId())});
         recipes.removeIf(r -> r.getId() == recipe.getId());
-        db.close();
+        //db.close();
         Log.d("RecipeManager", "deleteRecipe called, recipes size: " + recipes.size());
     }
 

@@ -27,10 +27,18 @@
             android:layout_height="wrap_content"
             android:hint="Description" />
 
+        <!-- Nouvelle RecyclerView pour la banque d'images locales -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvImageGallery"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp" />
+
         <Button
             android:id="@+id/btnSaveRecipe"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Sauvegarder" />
+
     </LinearLayout>
 </ScrollView>

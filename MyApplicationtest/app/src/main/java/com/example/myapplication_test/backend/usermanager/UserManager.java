@@ -60,6 +60,7 @@ public class UserManager
 
     public static void addUser(Context context, String name, String pass, String email, Role role)
     {
+        if(users.isEmpty()) new_id=0;
         DBHandler db = DBHandler.getInstance(context);
         switch (role)
         {
@@ -68,8 +69,8 @@ public class UserManager
             case WAITER -> users.add(new Waiter(name, pass, email));
         }
         db.insert(DBHandler.USERS, name, pass, email, LocalDateTime.now(), LocalDateTime.now(), role.name());
-        new_id++;
-        db.close();
+        //new_id++;
+        //db.close();
         Log.d("UserManager", "addUser called, users size: " + users.size());
     }
 
@@ -89,7 +90,7 @@ public class UserManager
                 cnt,
                 "id = ?",
                 new String[] {String.valueOf(user.getId())});
-        db.close();
+        //db.close();
     }
 
     public static void deleteUser(Context context, User u)
@@ -99,7 +100,7 @@ public class UserManager
                 "id = ?",
                 new String[] {String.valueOf(u.getId())});
         users.removeIf(user -> user.getId() == u.getId());
-        db.close();
+        //db.close();
         Log.d("UserManager", "deleteUser called, users size: " + users.size());
     }
 
@@ -119,5 +120,7 @@ public class UserManager
     {
         Log.d("UserManager", "getAllUsers called, users size: " + users.size());return users;
     }
+
+
 
 }

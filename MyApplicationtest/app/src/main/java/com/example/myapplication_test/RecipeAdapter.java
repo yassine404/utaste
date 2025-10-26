@@ -10,7 +10,7 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
-import com.example.myapplication_test.backend.testfron.Recipe;
+import com.example.myapplication_test.backend.recipemanager.Recipe;
 import java.util.List;
 
 public class RecipeAdapter extends RecyclerView.Adapter<RecipeAdapter.ViewHolder> {
@@ -41,10 +41,19 @@ public class RecipeAdapter extends RecyclerView.Adapter<RecipeAdapter.ViewHolder
         Recipe recipe = recipeList.get(position);
         holder.tvName.setText(recipe.getName());
 
-        if (recipe.getImageUri() != null) {
-            holder.ivImage.setImageURI(Uri.parse(recipe.getImageUri()));
+        // CORRECTION : Utiliser getImage() au lieu de getIngredientsReference()
+        String imagePath = recipe.getImage(); // Utiliser la méthode getImage()
+
+        if (imagePath != null && !imagePath.isEmpty()) {
+            try {
+                holder.ivImage.setImageURI(Uri.parse(imagePath));
+            } catch (Exception e) {
+                // En cas d'erreur, afficher image par défaut
+                holder.ivImage.setImageResource(R.drawable.uottawa_logo);
+            }
         } else {
-            holder.ivImage.setImageResource(recipe.getImageResId());
+            // Pas d'image, afficher image par défaut
+            holder.ivImage.setImageResource(R.drawable.uottawa_logo);
         }
 
         holder.btnEdit.setOnClickListener(v -> listener.onEdit(recipe));
@@ -72,4 +81,3 @@ public class RecipeAdapter extends RecyclerView.Adapter<RecipeAdapter.ViewHolder
         }
     }
 }
-

@@ -1,34 +1,38 @@
 package com.example.myapplication_test;
-import android.Manifest;
 
 import android.content.Intent;
-import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.Toast;
-import android.os.Build;
+
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.app.ActivityCompat;
-import androidx.core.content.ContextCompat;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
-import com.example.myapplication_test.backend.testfron.Recipe;
-import com.example.myapplication_test.backend.testfron.RecipeManager;
+import androidx.recyclerview.widget.GridLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.InputStream;
-import java.io.OutputStream;
+import com.example.myapplication_test.backend.recipemanager.Recipe;
+import com.example.myapplication_test.backend.recipemanager.RecipeManager;
+
+import java.util.HashMap;
 
 public class EditRecipeActivity extends AppCompatActivity {
 
     private EditText etName, etDescription;
     private ImageView ivImage;
     private Recipe currentRecipe;
+    private String currentImagePath;
+
+    // Banque d'images locales intégrée
+    private int[] imageResIds = {
+            R.drawable.image1,
+            R.drawable.image2,
+            R.drawable.image3
+    };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -39,65 +43,64 @@ public class EditRecipeActivity extends AppCompatActivity {
         etName = findViewById(R.id.etRecipeName);
         etDescription = findViewById(R.id.etRecipeDescription);
         ivImage = findViewById(R.id.ivRecipeImage);
-        ivImage.setOnClickListener(v -> {
-           selectImageWithPermission();
+
+        RecyclerView rvImageGallery = findViewById(R.id.rvImageGallery);
+        rvImageGallery.setLayoutManager(new GridLayoutManager(this, 3));
+        LocalImageAdapter adapter = new LocalImageAdapter(this, imageResIds, resId -> {
+            currentImagePath = "android.resource://" + getPackageName() + "/" + resId;
+            ivImage.setImageResource(resId);
         });
+        rvImageGallery.setAdapter(adapter);
 
+        // Récupérer l'ID de la recette pour édition
+        int recipeId = getIntent().getIntExtra("recipeId", -1);
 
-
-        String recipeName = getIntent().getStringExtra("recipeName");
-        if (recipeName != null) {
-            currentRecipe = RecipeManager.getRecipeByName(recipeName);
+        if (recipeId != -1) {
+            currentRecipe = RecipeManager.getRecipeById(recipeId);
             if (currentRecipe != null) {
                 etName.setText(currentRecipe.getName());
                 etDescription.setText(currentRecipe.getDescription());
-                String uriStr = currentRecipe.getImageUri();
-                if (uriStr != null && (uriStr.startsWith("content://") || uriStr.startsWith("file://"))) {
-                    Toast.makeText(this, "Image URI: " + uriStr, Toast.LENGTH_SHORT).show();
 
+                String imagePath = currentRecipe.getImage();
+                if (imagePath != null && !imagePath.isEmpty()) {
                     try {
-                        ivImage.setImageURI(Uri.parse(uriStr));
+                        Uri uri = Uri.parse(imagePath);
+                        ivImage.setImageURI(uri);
+                        currentImagePath = imagePath;
                     } catch (Exception e) {
-                        Toast.makeText(this, "Erreur image: " + e.getMessage(), Toast.LENGTH_LONG).show();
-                        ivImage.setImageResource(currentRecipe.getImageResId());
+                        ivImage.setImageResource(R.drawable.uottawa_logo);
                     }
                 } else {
-                    ivImage.setImageResource(currentRecipe.getImageResId());
+                    ivImage.setImageResource(R.drawable.uottawa_logo);
                 }
-
             }
         }
 
         Button btnSave = findViewById(R.id.btnSaveRecipe);
         btnSave.setOnClickListener(v -> {
             String name = etName.getText().toString().trim();
-            String desc = etDescription.getText().toString().trim();
+            String description = etDescription.getText().toString().trim();
 
             if (name.isEmpty()) {
                 etName.setError("Le nom est obligatoire");
                 return;
             }
 
-            Recipe existing = RecipeManager.getRecipeByName(name);
-            if (existing != null && (currentRecipe == null || !existing.getName().equals(currentRecipe.getName()))) {
-                etName.setError("Ce nom existe déjà");
-                return;
-            }
-
             if (currentRecipe != null) {
-                currentRecipe.setName(name);
-                currentRecipe.setDescription(desc);
-            } else {
-                currentRecipe = new Recipe(name, desc, R.drawable.uottawa_logo);
-                if (ivImage.getTag() != null) {
-                    currentRecipe.setImageUri(ivImage.getTag().toString());
+                currentRecipe.changeName(this, name);
+                currentRecipe.changeDescription(this, description);
+
+                if (currentImagePath != null) {
+                    currentRecipe.changeImage(this, currentImagePath);
                 }
-                RecipeManager.addRecipe(currentRecipe);
+            } else {
+                HashMap<Integer, Integer> emptyIngredients = new HashMap<>();
+                String imagePath = (currentImagePath != null) ? currentImagePath : "";
+
+                RecipeManager.addRecipe(this, name, emptyIngredients, imagePath, description);
             }
 
-            Intent result = new Intent();
-            result.putExtra("newRecipeName", currentRecipe.getName());
-            setResult(RESULT_OK, result);
+            setResult(RESULT_OK);
             finish();
         });
 
@@ -110,60 +113,4 @@ public class EditRecipeActivity extends AppCompatActivity {
             return insets;
         });
     }
-    @Override
-    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
-        super.onActivityResult(requestCode, resultCode, data);
-        if (requestCode == 200 && resultCode == RESULT_OK && data != null) {
-            Uri selectedImage = data.getData();
-            try {
-                InputStream in = getContentResolver().openInputStream(selectedImage);
-                File outFile = new File(getFilesDir(), "image_" + System.currentTimeMillis() + ".jpg");
-                OutputStream out = new FileOutputStream(outFile);
-                byte[] buf = new byte[1024];
-                int len;
-                while ((len = in.read(buf)) > 0) out.write(buf, 0, len);
-                in.close();
-                out.close();
-
-                Uri localImageUri = Uri.fromFile(outFile);
-
-                ivImage.setImageURI(localImageUri);
-                ivImage.setTag(localImageUri.toString());
-                if (currentRecipe != null) {
-                    currentRecipe.setImageUri(localImageUri.toString());
-                }
-            } catch (Exception e) {
-                Toast.makeText(this, "Erreur copie image: " + e.getMessage(), Toast.LENGTH_LONG).show();
-                ivImage.setImageResource(R.drawable.ic_launcher_background);
-            }
-        }
-    }
-
-        private void selectImageWithPermission() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_MEDIA_IMAGES) != PackageManager.PERMISSION_GRANTED) {
-                ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.READ_MEDIA_IMAGES}, 1000);
-            } else {
-                openImageSelector();
-            }
-        } else {
-            if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
-                ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.READ_EXTERNAL_STORAGE}, 1000);
-            } else {
-                openImageSelector();
-            }
-        }
-    }
-
-
-
-
-    private void openImageSelector() {
-        Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
-        intent.setType("image/*");
-        startActivityForResult(intent, 200);
-    }
-
-
-
 }
