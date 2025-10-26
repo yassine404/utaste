@@ -35,6 +35,13 @@
             android:text="Se déconnecter"
             android:paddingTop="24dp"/>
 
+        <Button
+            android:id="@+id/btnrest"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="reset database"
+            android:paddingTop="24dp"/>
+
 
 </LinearLayout>
 

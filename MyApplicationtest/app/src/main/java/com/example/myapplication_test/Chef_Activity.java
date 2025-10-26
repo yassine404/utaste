@@ -16,7 +16,6 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.example.myapplication_test.backend.usermanager.User;
-import com.example.myapplication_test.backend.usermanager.users.Chef;
 
 public class Chef_Activity extends AppCompatActivity {
     User user =SessionManager.currentUser;
@@ -54,13 +53,18 @@ public class Chef_Activity extends AppCompatActivity {
                     return;
                 }
                 // Appelle la méthode pour changer le mot de passe (backend ou local)
-                user.changePass(newPassword);
+                user.changePass(this, newPassword);
             });
 
             builder.setNegativeButton("Annuler", (dialog, which) -> dialog.cancel());
 
             builder.show();
         });
+
+        findViewById(R.id.btnManageRecipe).setOnClickListener(
+                v -> startActivity(new Intent(this, RecipeListActivity.class))
+        );
+
 
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {

@@ -2,14 +2,17 @@ package com.example.myapplication_test;
 
 import static com.example.myapplication_test.backend.usermanager.UserManager.addUser;
 
+import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.MenuItem;
 import android.widget.Button;
+import android.widget.Toast;
 
 
 import androidx.activity.EdgeToEdge;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -17,6 +20,7 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.example.myapplication_test.backend.database.DBHandler;
 import com.example.myapplication_test.backend.usermanager.Role;
 import com.example.myapplication_test.backend.usermanager.User;
 import com.example.myapplication_test.backend.usermanager.UserManager;
@@ -29,6 +33,9 @@ public class Admin_Activity extends AppCompatActivity {
     private static final int REQUEST_CODE_EDIT_SERVER = 1;
     private  List<User> users ;
     private ServerAdapter adapter;
+    
+
+    private Context this_context = this;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -62,7 +69,7 @@ public class Admin_Activity extends AppCompatActivity {
 
             @Override
             public void onDelete(User user, int position) {
-                UserManager.deleteUser(user);
+                UserManager.deleteUser(this_context, user);
                 users.remove(user);
                 adapter.notifyDataSetChanged();
 
@@ -85,6 +92,35 @@ public class Admin_Activity extends AppCompatActivity {
             startActivity(intent);
             finish();
         });
+        // AJOUT : Bouton de reset de la base de données
+        Button btnReset = findViewById(R.id.btnrest);
+        btnReset.setOnClickListener(view -> {
+            // Dialogue de confirmation
+            new AlertDialog.Builder(this)
+                    .setTitle("Réinitialiser la base de données")
+                    .setMessage("⚠️ ATTENTION : Cette action est IRRÉVERSIBLE !\n\nToutes les données seront supprimées :\n• Utilisateurs\n• Recettes\n• Ingrédients\n\nVoulez-vous continuer ?")
+                    .setPositiveButton("Oui, supprimer", (dialog, which) -> {
+                        // CORRECTION : Obtenir l'instance puis appeler la méthode
+                        DBHandler db = DBHandler.getInstance(this);
+                        db.deleteENTIREDatabase(this);
+
+                        // Toast pour informer l'utilisateur
+                        Toast.makeText(this, "Base de données réinitialisée. Redémarrage...", Toast.LENGTH_LONG).show();
+
+                        // Redémarrer l'application
+                        Intent intent = new Intent(Admin_Activity.this, Login_Activity.class);
+                        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                        startActivity(intent);
+                        finish();
+
+                        // Forcer la fermeture pour réinitialiser toutes les variables statiques
+                        System.exit(0);
+                    })
+                    .setNegativeButton("Annuler", null)
+                    .setIcon(android.R.drawable.ic_dialog_alert)
+                    .show();
+        });
+
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
@@ -92,6 +128,8 @@ public class Admin_Activity extends AppCompatActivity {
             return insets;
         });
     }
+
+
 
     public boolean onOptionsItemSelected(MenuItem item) {
         if (item.getItemId() == android.R.id.home) {
@@ -114,7 +152,7 @@ public class Admin_Activity extends AppCompatActivity {
             // Ajouter le nouveau serveur à la liste et mettre à jour l’affichage
             if (position == -1) {
                 assert role != null;
-                addUser(name,password,email,role);
+                addUser(this, name,password,email,role);
 
                 Log.d("Admin_Activity", "onActivityResult - avant clear users taille: " + users.size());
 
@@ -123,10 +161,10 @@ public class Admin_Activity extends AppCompatActivity {
 
             }else {
                 User user = users.get(position);
-                user.changeName(name);
-                user.changeEmail(email);
+                user.changeName(this, name);
+                user.changeEmail(this, email);
                 if (password != null && !password.isEmpty()) {
-                    user.changePass(password);
+                    user.changePass(this, password);
                 }
             }
                 adapter.notifyItemChanged(position);
