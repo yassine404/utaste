@@ -51,7 +51,6 @@ public abstract class User implements UserInterface
     public Role getRole() {return this.role;};
     @Override
     public int getId() {return this.id;}
-    public String getPass() {return this.pass;}
 
     //set
 
