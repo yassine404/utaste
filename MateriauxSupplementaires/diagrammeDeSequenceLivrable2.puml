@@ -1,0 +1,137 @@
+@startuml system_livrable_2
+!define ADMN_CLR #BlueViolet
+!define CHEF_CLR #Orange
+!define WAIT_CLR #Green
+
+title uTaste System - Livrable 2
+actor Admin ADMN_CLR
+actor Chef CHEF_CLR
+actor Waiter WAIT_CLR
+
+participant "Login Activity" as Login
+participant "Profile Management" as Profile
+participant "Recipe List" as RecipeList CHEF_CLR
+participant "Recipe Editor" as RecipeEdit CHEF_CLR
+participant "Ingredients Manager" as IngredientMgr CHEF_CLR
+participant "Barcode Scanner" as Scanner CHEF_CLR
+participant "Admin Control Panel" as AdminPanel ADMN_CLR
+participant "User Manager" as UserMgr
+participant "Recipe Manager" as RecipeMgr CHEF_CLR
+participant "Ingredient Manager" as IngredMgr CHEF_CLR
+
+database "Users DB" as UsersDB
+database "Recipes DB" as RecipesDB
+database "Ingredients DB" as IngredientsDB
+
+== Application Startup ==
+Login -> UserMgr : loadUsersFromDB()
+UserMgr -> UsersDB : Query all users
+Login -> RecipeMgr : loadRecipesFromDB()
+RecipeMgr -> RecipesDB : Query all recipes
+Login -> IngredMgr : loadIngredientsFromDB()
+IngredMgr -> IngredientsDB : Query all ingredients
+
+== Authentication ==
+Admin -> Login : Enter credentials
+Chef -> Login : Enter credentials
+Waiter -> Login : Enter credentials
+Login -> UserMgr : authenticate(email, password)
+UserMgr -> UsersDB : Verify credentials
+UsersDB --> Login : Authentication result
+
+== Profile Management (All Roles) ==
+Admin -> Profile : Edit profile
+Chef -> Profile : Edit profile
+Waiter -> Profile : Edit profile
+Profile -> UserMgr : modifyUser()
+UserMgr -> UsersDB : Update user data
+
+Admin -> Profile : Change password
+Chef -> Profile : Change password
+Waiter -> Profile : Change password
+Profile -> UserMgr : changePass()
+UserMgr -> UsersDB : Update password
+
+Admin -> Profile : Logout
+Chef -> Profile : Logout
+Waiter -> Profile : Logout
+
+== Admin Features ==
+Admin -[ADMN_CLR]> AdminPanel : Manage users
+AdminPanel -[ADMN_CLR]> UserMgr : addUser()
+UserMgr -[ADMN_CLR]> UsersDB : Insert new user
+
+AdminPanel -[ADMN_CLR]> UserMgr : deleteUser()
+UserMgr -[ADMN_CLR]> UsersDB : Delete user
+
+AdminPanel -[ADMN_CLR]> UserMgr : modifyUser()
+UserMgr -[ADMN_CLR]> UsersDB : Update user
+
+Admin -[ADMN_CLR]> AdminPanel : Reset database
+AdminPanel -[ADMN_CLR]> UsersDB : Delete all waiters
+AdminPanel -[ADMN_CLR]> RecipesDB : Delete all recipes
+AdminPanel -[ADMN_CLR]> IngredientsDB : Delete all ingredients
+
+== Chef Features - Recipe Management ==
+Chef -[CHEF_CLR]> RecipeList : View recipes
+RecipeList -[CHEF_CLR]> RecipeMgr : getAllRecipes()
+RecipeMgr -[CHEF_CLR]> RecipesDB : Fetch all recipes
+RecipesDB -[CHEF_CLR]-> RecipeList : Recipe data
+
+Chef -[CHEF_CLR]> RecipeList : Add new recipe
+RecipeList -[CHEF_CLR]> RecipeEdit : Open editor
+RecipeEdit -[CHEF_CLR]> RecipeEdit : Enter name, description
+RecipeEdit -[CHEF_CLR]> RecipeEdit : Select image from gallery
+RecipeEdit -[CHEF_CLR]> RecipeMgr : addRecipe()
+RecipeMgr -[CHEF_CLR]> RecipesDB : Insert recipe
+
+Chef -[CHEF_CLR]> RecipeList : Edit recipe
+RecipeList -[CHEF_CLR]> RecipeEdit : Load recipe data
+RecipeEdit -[CHEF_CLR]> RecipeMgr : modifyRecipe()
+RecipeMgr -[CHEF_CLR]> RecipesDB : Update recipe
+
+Chef -[CHEF_CLR]> RecipeList : Delete recipe
+RecipeList -[CHEF_CLR]> RecipeMgr : deleteRecipe()
+RecipeMgr -[CHEF_CLR]> RecipesDB : Remove recipe
+
+== Chef Features - Ingredient Management ==
+Chef -[CHEF_CLR]> RecipeList : Manage ingredients
+RecipeList -[CHEF_CLR]> IngredientMgr : View ingredients for recipe
+IngredientMgr -[CHEF_CLR]> RecipesDB : Get recipe ingredients
+IngredientMgr -[CHEF_CLR]> IngredientsDB : Get ingredient details
+IngredientsDB -[CHEF_CLR]-> IngredientMgr : Ingredient data
+
+Chef -[CHEF_CLR]> IngredientMgr : Add ingredient
+IngredientMgr -[CHEF_CLR]> Scanner : Scan barcode
+Scanner -[CHEF_CLR]-> IngredientMgr : Barcode result
+
+alt Ingredient exists
+    IngredientMgr -[CHEF_CLR]> IngredMgr : getIngredientByBarcode()
+    IngredMgr -[CHEF_CLR]> IngredientsDB : Query by barcode
+    IngredientsDB -[CHEF_CLR]-> IngredientMgr : Display ingredient name
+else New ingredient
+    IngredientMgr -[CHEF_CLR]> IngredMgr : addIngredient(name, barcode)
+    IngredMgr -[CHEF_CLR]> IngredientsDB : Insert new ingredient
+end
+
+IngredientMgr -[CHEF_CLR]> RecipeMgr : addIngredient(recipeId, ingredientId, quantity)
+RecipeMgr -[CHEF_CLR]> RecipesDB : Update recipe ingredients
+
+Chef -[CHEF_CLR]> IngredientMgr : Edit ingredient quantity
+IngredientMgr -[CHEF_CLR]> RecipeMgr : modifyIngredientQuantity()
+RecipeMgr -[CHEF_CLR]> RecipesDB : Update quantity
+
+Chef -[CHEF_CLR]> IngredientMgr : Remove ingredient
+IngredientMgr -[CHEF_CLR]> RecipeMgr : removeIngredient()
+RecipeMgr -[CHEF_CLR]> RecipesDB : Remove from recipe
+
+== Waiter Features ==
+note over Waiter, Profile
+  Waiters currently have access to:
+  - Profile management
+  - Password change
+  - Logout
+  (Future features in Livrable 3/4)
+end note
+
+@enduml
