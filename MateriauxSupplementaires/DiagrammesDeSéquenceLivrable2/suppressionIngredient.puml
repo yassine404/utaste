@@ -1,0 +1,75 @@
+@startuml sequence_suppression_ingredient
+
+title Sequence Diagram - Suppression of an Ingrediant in a Recipe
+
+actor Chef
+participant "IngredientsActivity" as IngredientList
+participant "IngredientsAdapter" as Adapter
+participant "Recipe" as Recipe
+participant "RecipeManager" as RecipeMgr
+participant "DBHandler" as DB
+database "SQLite Database" as SQLite
+
+Chef -> IngredientList : View ingredient list for recipe
+activate IngredientList
+
+IngredientList -> Adapter : Display ingredients
+activate Adapter
+Adapter --> Chef : Show ingredient items
+deactivate Adapter
+
+Chef -> IngredientList : Click "Delete" on ingredient
+IngredientList -> Adapter : onDelete(ingredient)
+activate Adapter
+
+Adapter -> IngredientList : Call listener.onDelete(ingredient)
+deactivate Adapter
+
+IngredientList -> Recipe : removeIngredient(context, ingredient.getId())
+activate Recipe
+
+Recipe -> Recipe : ingredients.remove(ingredient_id)
+
+Recipe -> RecipeMgr : modifyRecipe(context, this,\n"ingredients_and_quantity", ingredients.toString())
+activate RecipeMgr
+
+RecipeMgr -> DB : getInstance(context)
+activate DB
+DB --> RecipeMgr : db instance
+
+RecipeMgr -> DB : getWritableDatabase().update(RECIPES,\nvalues, "id = ?", recipeId)
+DB -> SQLite : UPDATE recipes\nSET ingredients_and_quantity = ?\nWHERE id = ?
+activate SQLite
+SQLite --> DB : Success
+deactivate SQLite
+
+DB --> RecipeMgr : Update complete
+deactivate DB
+
+RecipeMgr --> Recipe : Modified
+deactivate RecipeMgr
+
+Recipe --> IngredientList : Ingredient removed
+deactivate Recipe
+
+IngredientList -> IngredientList : ingredients.remove(ingredient)\nquantitiesMap.remove(ingredient.getId())
+
+IngredientList -> Adapter : notifyDataSetChanged()
+activate Adapter
+Adapter -> Adapter : Update displayed list
+Adapter --> IngredientList : List refreshed
+deactivate Adapter
+
+IngredientList -> IngredientList : updateListVisibility()
+
+IngredientList --> Chef : Display updated list
+deactivate IngredientList
+
+note right of SQLite
+  Note: L'ingrédient est seulement retiré 
+  de la recette, pas supprimé globalement.
+  Il reste disponible dans la base 
+  d'ingrédients pour d'autres recettes.
+end note
+
+@enduml

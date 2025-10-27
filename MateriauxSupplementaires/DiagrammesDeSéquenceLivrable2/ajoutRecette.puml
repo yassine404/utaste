@@ -1,0 +1,83 @@
+@startuml sequence_ajout_recette
+
+title Sequence Diagram - Addition of a Recipe
+
+actor Chef
+participant "RecipeListActivity" as RecipeList
+participant "EditRecipeActivity" as EditRecipe
+participant "LocalImageAdapter" as ImageAdapter
+participant "RecipeManager" as RecipeMgr
+participant "Recipe" as Recipe
+participant "DBHandler" as DB
+database "SQLite Database" as SQLite
+
+Chef -> RecipeList : Click "Add Recipe"
+activate RecipeList
+
+RecipeList -> EditRecipe : startActivityForResult()
+activate EditRecipe
+
+EditRecipe -> EditRecipe : Initialize views\n(etName, etDescription, ivImage)
+
+EditRecipe -> ImageAdapter : Create adapter with image gallery
+activate ImageAdapter
+ImageAdapter --> EditRecipe : Display local images
+deactivate ImageAdapter
+
+Chef -> EditRecipe : Enter recipe name
+Chef -> EditRecipe : Enter recipe description
+Chef -> EditRecipe : Select image from gallery
+
+EditRecipe -> EditRecipe : Set currentImagePath
+
+Chef -> EditRecipe : Click "Save"
+
+EditRecipe -> EditRecipe : Validate fields
+alt Name is empty
+    EditRecipe -> EditRecipe : Show error "Le nom est obligatoire"
+    EditRecipe --> Chef : Display error
+else Validation OK
+    EditRecipe -> RecipeMgr : addRecipe(context, name,\nemptyIngredients, imagePath, description)
+    activate RecipeMgr
+    
+    RecipeMgr -> Recipe : new Recipe(name, ingredients,\nimage, description)
+    activate Recipe
+    Recipe -> Recipe : id = ++RecipeManager.new_id
+    Recipe --> RecipeMgr : recipe instance
+    deactivate Recipe
+    
+    RecipeMgr -> RecipeMgr : recipes.add(recipe)
+    
+    RecipeMgr -> DB : getInstance(context)
+    activate DB
+    DB --> RecipeMgr : db instance
+    
+    RecipeMgr -> DB : insert(RECIPES, name,\ningredients, image, description)
+    DB -> SQLite : INSERT INTO recipes\nVALUES (...)
+    activate SQLite
+    SQLite --> DB : Success
+    deactivate SQLite
+    
+    DB --> RecipeMgr : Insert complete
+    deactivate DB
+    
+    RecipeMgr --> EditRecipe : Recipe added
+    deactivate RecipeMgr
+    
+    EditRecipe -> EditRecipe : setResult(RESULT_OK)
+    EditRecipe -> RecipeList : finish()
+    deactivate EditRecipe
+    
+    RecipeList -> RecipeMgr : getAllRecipes()
+    activate RecipeMgr
+    RecipeMgr --> RecipeList : Updated recipe list
+    deactivate RecipeMgr
+    
+    RecipeList -> RecipeList : recipes.clear()\nrecipes.addAll()
+    RecipeList -> RecipeList : adapter.notifyDataSetChanged()
+    RecipeList --> Chef : Display updated list
+end
+
+deactivate RecipeList
+
+@enduml
