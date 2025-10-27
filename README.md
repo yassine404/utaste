@@ -1,5 +1,5 @@
 # Projet SEG2505 | Groupe 16
-*Progrès: Livrable 1/4*
+*Progrès: Livrable 2/4*
 
 ## Description du projet
 uTaste est une application Android de gestion de restaurant offrant un contrôle d'accès basé sur les rôles pour les administrateurs, les chefs et les serveurs. Ce livrable (Livrable 1) se concentre sur l'authentification des utilisateurs et la gestion de base des utilisateurs.
