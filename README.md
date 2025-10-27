@@ -6,32 +6,48 @@ uTaste est une application Android de gestion de restaurant offrant un contrôle
 
 ---
 
-## Livrable 1
+## Livrable 2
 
 ### Les mises à jour
-- **Ajout** d'une interface utilisateur de base à l'aide d'Android Studio
-- **Ajout** d'une page de connexion pour l'administrateur, le chef et le serveur
-- **Création** du backend de base (Java)
-- **implémentation** de la fonctionnalité de connexion de compte
-- **Implémentation** de la gestion des utilisateurs pour l'administrateur (ajout, modification, suppression)
-- **Implémentation** du changement de mot de passe pour Chef et Serveur
-- **Création** du système de gestion de session
+- Ajout de la persistance des données avec SQLite (DBHandler)
+- Implémentation de la gestion complète des recettes pour les chefs
+- Implémentation de la gestion des ingrédients avec support de codes-barres
+- Ajout d'une galerie d'images locale pour les recettes
+- Implémentation de RecipeManager et IngredientManager pour la gestion centralisée
+- Ajout de la fonctionnalité de réinitialisation de base de données pour l'administrateur
+- Amélioration du système de navigation avec RecyclerViews
+- Ajout de champs description pour les recettes
 
 ### Fonctionnalités actuelles
-- **Authentification des utilisateurs** : Système de connexion sécurisé avec validation d'email et mot de passe
-- **Contrôle d'accès basé sur les rôles** : Trois rôles d'utilisateur distincts (Administrateur, Chef, Serveur)
-- **Gestion des utilisateurs** (Administrateur uniquement) :
+- Authentification des utilisateurs : Système de connexion sécurisé avec validation d'email et mot de passe
+- Contrôle d'accès basé sur les rôles : Trois rôles d'utilisateur distincts (Administrateur, Chef, Serveur)
+- Gestion des utilisateurs (Administrateur uniquement) :
   - Voir la liste de tous les utilisateurs
   - Ajouter de nouveaux utilisateurs (Serveurs)
   - Modifier les informations des utilisateurs existants (nom, email, mot de passe, rôle)
   - Supprimer des utilisateurs
-- **Gestion des mots de passe** : 
+  - NOUVEAU : Réinitialiser complètement la base de données (supprime les serveurs, toutes les recettes et tous les ingrédients)
+- Gestion des recettes (Chef uniquement) :
+  - Voir la liste de toutes les recettes
+  - Ajouter de nouvelles recettes avec nom, description et image
+  - Modifier les recettes existantes
+  - Supprimer des recettes
+  - Sélectionner une image depuis une galerie locale intégrée
+- Gestion des ingrédients (Chef uniquement) :
+  - Voir la liste des ingrédients pour chaque recette
+  - Ajouter des ingrédients via scan de code-barres ou création manuelle
+  - Créer de nouveaux ingrédients globaux lors du premier scan
+  - Modifier les quantités d'ingrédients dans une recette (en %)
+  - Supprimer des ingrédients d'une recette
+  - Système de codes-barres pour identifier les ingrédients
+- Gestion des mots de passe :
   - Fonctionnalité de changement de mot de passe pour les rôles Chef et Serveur
-- **Gestion de session** : Suit l'utilisateur actuellement connecté
-- **Stockage en mémoire** : Données utilisateur stockées en mémoire (aucune base de données requise pour le Livrable 1)
+- Gestion de session : Suit l'utilisateur actuellement connecté
+- Persistance des données : Base de données SQLite pour stocker utilisateurs, recettes et ingrédients
+- Chargement automatique : Les données sont chargées depuis la base de données au démarrage
 
 ### Détails
-La priorité pour ce livrable s'agit de se familiariser avec Android Studio ainsi que de développer les pages de base avec fonctionnalité d'authentification et de gestion des utilisateurs. Le système permet la connexion par rôle et offre des interfaces spécifiques à chaque type d'utilisateur.
+La priorité pour ce livrable s'agit d'implémenter la gestion complète des recettes et des ingrédients pour les chefs, avec une persistance robuste des données. Le système permet maintenant aux chefs de créer et gérer des recettes avec leurs ingrédients, en utilisant la technologie de scan de codes QR pour faciliter l'identification des ingrédients.
 
 ---
 
@@ -74,19 +90,23 @@ La priorité pour ce livrable s'agit de se familiariser avec Android Studio ains
 Le dossier MateriauxSupplementaires contient :
 - Diagramme de classes complet
 - Diagramme de classes pour les fonctionnalités du livrable 1
+- NOUVEAU : Diagramme de classes pour les fonctionnalités du livrable 2
 - Diagramme d'activité complet
 - Diagramme d'activité pour les fonctionnalités du Livrable 1
+- NOUVEAU : Diagramme d'activité pour les fonctionnalités du Livrable 2
 - Diagramme de séquence complet
 - Vidéo de démonstration pour le livrable 1
+- NOUVEAU : Vidéo de démonstration pour le livrable 2
 
 ---
 
 ## Auteurs
 
-- Scrum master : Oscar Barbieri
-- Front-end : Yassine Mounacir
-- Back-end : Dawid Lapinski
+- Scrum master : Oscar Barbieri 300426207
+- Front-end : Yassine Mounacir 300511531
+- Back-end : Dawid Lapinski 300449088
 
-## Version
+## Versions
 
 Livrable 1 - Tag: `deliverable-1`
+Livrable 2 - Tag: `deliverable-2`
