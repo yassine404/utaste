@@ -94,7 +94,7 @@ Le dossier MateriauxSupplementaires contient :
 - Diagramme d'activité complet
 - Diagramme d'activité pour les fonctionnalités du Livrable 1
 - NOUVEAU : Diagramme d'activité pour les fonctionnalités du Livrable 2
-- NOUVEAU : Diagramme de séquence complet
+- NOUVEAU : Dossier de diagrammes de séquence pour les nouveaux fonctionalités
 - Vidéo de démonstration pour le livrable 1
 - NOUVEAU : Vidéo de démonstration pour le livrable 2
 
