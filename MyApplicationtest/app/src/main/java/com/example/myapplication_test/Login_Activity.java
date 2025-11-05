@@ -14,6 +14,7 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.example.myapplication_test.backend.database.DBHandler;
 import com.example.myapplication_test.backend.recipemanager.IngredientManager;
 import com.example.myapplication_test.backend.recipemanager.RecipeManager;
 import com.example.myapplication_test.backend.usermanager.Role;
@@ -31,12 +32,13 @@ public class Login_Activity extends AppCompatActivity {
         IngredientManager.loadIngredientsFromDB(this);
         RecipeManager.loadRecipesFromDB(this);
         UserManager.loadUsersFromDB(this);
-        if (UserManager.getAllUsers().isEmpty()) { //default accounts if database is empty or reset
-            UserManager.addUser(this, "admin", "admin-pwd", "admin@example.com", Role.ADMIN);
-            UserManager.addUser(this, "chef", "chef-pwd", "chef@example.com", Role.CHEF);
-            UserManager.addUser(this, "waiter1", "waiter-pwd", "waiter1@example.com", Role.WAITER);
-            UserManager.addUser(this, "waiter2", "waiter-pwd", "waiter2@example.com", Role.WAITER);
-        }
+     if (UserManager.getAllUsers().isEmpty()) { //default accounts if database is empty or reset
+         UserManager.addUser(this, "admin", "admin-pwd", "admin@example.com", Role.ADMIN);
+         UserManager.addUser(this, "chef", "chef-pwd", "chef@example.com", Role.CHEF);
+         UserManager.addUser(this, "waiter1", "waiter-pwd", "waiter1@example.com", Role.WAITER);
+         UserManager.addUser(this, "waiter2", "waiter-pwd", "waiter2@example.com", Role.WAITER);
+      }
+
 
         EditText Temail = findViewById(R.id.email);
         EditText Tpassword = findViewById(R.id.pwd);

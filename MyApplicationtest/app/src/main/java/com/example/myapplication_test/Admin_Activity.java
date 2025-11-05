@@ -8,9 +8,11 @@ import android.os.Bundle;
 import android.util.Log;
 import android.view.MenuItem;
 import android.widget.Button;
+import android.widget.Toast;
 
 
 import androidx.activity.EdgeToEdge;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -18,6 +20,7 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.example.myapplication_test.backend.database.DBHandler;
 import com.example.myapplication_test.backend.usermanager.Role;
 import com.example.myapplication_test.backend.usermanager.User;
 import com.example.myapplication_test.backend.usermanager.UserManager;
@@ -30,6 +33,7 @@ public class Admin_Activity extends AppCompatActivity {
     private static final int REQUEST_CODE_EDIT_SERVER = 1;
     private  List<User> users ;
     private ServerAdapter adapter;
+    
 
     private Context this_context = this;
 
@@ -88,6 +92,35 @@ public class Admin_Activity extends AppCompatActivity {
             startActivity(intent);
             finish();
         });
+        // AJOUT : Bouton de reset de la base de données
+        Button btnReset = findViewById(R.id.btnrest);
+        btnReset.setOnClickListener(view -> {
+            // Dialogue de confirmation
+            new AlertDialog.Builder(this)
+                    .setTitle("Réinitialiser la base de données")
+                    .setMessage("⚠️ ATTENTION : Cette action est IRRÉVERSIBLE !\n\nToutes les données seront supprimées :\n• Utilisateurs\n• Recettes\n• Ingrédients\n\nVoulez-vous continuer ?")
+                    .setPositiveButton("Oui, supprimer", (dialog, which) -> {
+                        // CORRECTION : Obtenir l'instance puis appeler la méthode
+                        DBHandler db = DBHandler.getInstance(this);
+                        db.deleteENTIREDatabase(this);
+
+                        // Toast pour informer l'utilisateur
+                        Toast.makeText(this, "Base de données réinitialisée. Redémarrage...", Toast.LENGTH_LONG).show();
+
+                        // Redémarrer l'application
+                        Intent intent = new Intent(Admin_Activity.this, Login_Activity.class);
+                        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                        startActivity(intent);
+                        finish();
+
+                        // Forcer la fermeture pour réinitialiser toutes les variables statiques
+                        System.exit(0);
+                    })
+                    .setNegativeButton("Annuler", null)
+                    .setIcon(android.R.drawable.ic_dialog_alert)
+                    .show();
+        });
+
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
@@ -95,6 +128,8 @@ public class Admin_Activity extends AppCompatActivity {
             return insets;
         });
     }
+
+
 
     public boolean onOptionsItemSelected(MenuItem item) {
         if (item.getItemId() == android.R.id.home) {

@@ -54,6 +54,7 @@ public class DBHandler extends SQLiteOpenHelper
     public static final String RECIPE_IMAGE = "image";
 
     public static final String RECIPE_ITEM_N_QTITY = "ingredients_and_quantity";
+    public static final String RECIPE_DESCRIPTION = "description";
 
     //INGREDIENTS
     public static final String INGREDIENTS = "ingredients";
@@ -105,6 +106,8 @@ public class DBHandler extends SQLiteOpenHelper
                 RECIPE_ITEM_N_QTITY +
                 " TEXT," +
                 RECIPE_IMAGE +
+                " TEXT," +
+                RECIPE_DESCRIPTION +
                 " TEXT" +
                 ")";
         db.execSQL(CR_TABLE_RECIPES);
@@ -155,6 +158,7 @@ public class DBHandler extends SQLiteOpenHelper
                 cnt.put(RECIPE_NAME, (String) args[0]);
                 cnt.put(RECIPE_ITEM_N_QTITY, (String) args[1].toString());
                 cnt.put(RECIPE_IMAGE, (String) args[2]);
+                cnt.put(RECIPE_DESCRIPTION, (String) args[3]);
             }
             case INGREDIENTS -> {
                 cnt.put(INGREDIENT_NAME, (String) args[0]);
@@ -195,7 +199,7 @@ public class DBHandler extends SQLiteOpenHelper
         }
 
         cursor.close();
-        db.close();
+        //db.close();
         return userList;
     }
 
@@ -212,25 +216,26 @@ public class DBHandler extends SQLiteOpenHelper
                 String name = cursor.getString(cursor.getColumnIndexOrThrow(DBHandler.RECIPE_NAME));
                 String item_n_q = cursor.getString(cursor.getColumnIndexOrThrow(DBHandler.RECIPE_ITEM_N_QTITY));
                 String image = cursor.getString(cursor.getColumnIndexOrThrow(DBHandler.RECIPE_IMAGE));
+                String description = cursor.getString(cursor.getColumnIndexOrThrow(DBHandler.RECIPE_DESCRIPTION));
 
                 //String to HashMap algorithm -> string format: {<key>=<value>, <key>=<value>, <key>=<value>}
                 HashMap<Integer, Integer> item_n_q_hashmap = new HashMap<>();
                 item_n_q = item_n_q.substring(1, item_n_q.length()-1); //remove parentheses
                 String[] pairs = item_n_q.split(", "); // splits ingredients
-
-                for (String pair : pairs)
-                {
-                    String[] couple = pair.split("=");
-                    item_n_q_hashmap.put(Integer.parseInt(couple[0]), Integer.parseInt(couple[1]));
+                if (!item_n_q.isEmpty()) {
+                    for (String pair : pairs) {
+                        String[] couple = pair.split("=");
+                        item_n_q_hashmap.put(Integer.parseInt(couple[0].trim()), Integer.parseInt(couple[1].trim()));
+                    }
                 }
 
 
-                recipeList.add(new Recipe(id, name, item_n_q_hashmap, image));
+                recipeList.add(new Recipe(id, name, item_n_q_hashmap, image, description));
             } while (cursor.moveToNext());
         }
 
         cursor.close();
-        db.close();
+        //db.close();
         return recipeList;
     }
 
@@ -253,15 +258,51 @@ public class DBHandler extends SQLiteOpenHelper
         }
 
         cursor.close();
-        db.close();
+        //db.close();
         return ingredientList;
     }
 
 
-    public void deleteENTIREDatabase(Context context) //warning, irreversible
+//    public void deleteENTIREDatabase(Context context) //warning, irreversible
+//    {
+//        SQLiteDatabase db = this.getWritableDatabase();
+//
+//        for (User user : UserManager.getAllUsers())
+//        {
+//            //if (user.getRole() != Role.ADMIN && user.getRole() != Role.CHEF)
+//            //{
+//                UserManager.deleteUser(context, user);
+//            //}
+//        }
+//
+//        db.delete(RECIPES, null, null);
+//        db.delete(INGREDIENTS, null, null);
+//        Log.d("DBHandler", "Deleted database. Running new database version: "+DATABASE_VERSION);
+//    }
+public void deleteENTIREDatabase(Context context) // warning, irreversible
+{
+    SQLiteDatabase db = this.getWritableDatabase();
+
+    List<User> temp_user = new ArrayList<>(UserManager.getAllUsers());
+    // Supprimer uniquement les utilisateurs avec le rôle WAITER
+    for (User user : temp_user)
     {
-        context.deleteDatabase(DATABASE_NAME);
-        Log.d("DBHandler", "Deleted database. Running new database version: "+DATABASE_VERSION);
+        Log.d("gf",user.getName()+" "+user.getId());
+        if (user.getRole() == Role.WAITER) {
+            UserManager.deleteUser(context, user);
+            Log.d("gf","passed");
+        }
     }
+    Log.d("gf","visited");
+    // Supprimer toutes les recettes et ingrédients
+    db.execSQL("DELETE FROM "+ RECIPES);
+    RecipeManager.recipes.clear();
+    db.execSQL("DELETE FROM "+ INGREDIENTS);
+    IngredientManager.ingredients.clear();
+
+
+    Log.d("DBHandler", "Deleted database: Waiters removed, all recipes & ingredients deleted. Running new DB version: "+DATABASE_VERSION);
+}
+
 
 }

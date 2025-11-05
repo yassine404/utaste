@@ -1,0 +1,75 @@
+package com.example.myapplication_test;
+
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.Button;
+import android.widget.TextView;
+import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.RecyclerView;
+import com.example.myapplication_test.backend.recipemanager.Ingredient;
+import java.util.HashMap;
+import java.util.List;
+
+public class IngredientsAdapter extends RecyclerView.Adapter<IngredientsAdapter.ViewHolder> {
+
+    public interface Listener {
+        void onEdit(Ingredient ingredient);
+        void onDelete(Ingredient ingredient);
+        void onItemClick(Ingredient ingredient);
+    }
+
+    private List<Ingredient> ingredients;
+    private HashMap<Integer, Integer> quantitiesMap; // Map pour stocker les quantités
+    private final Listener listener;
+
+    public IngredientsAdapter(List<Ingredient> ingredients, HashMap<Integer, Integer> quantitiesMap, Listener listener) {
+        this.ingredients = ingredients;
+        this.quantitiesMap = quantitiesMap;
+        this.listener = listener;
+    }
+
+    @Override
+    @NonNull
+    public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        View v = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_ingredient, parent, false);
+        return new ViewHolder(v);
+    }
+
+    @Override
+    public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
+        Ingredient ingredient = ingredients.get(position);
+
+        // Récupérer la quantité depuis la map
+        int quantity = quantitiesMap.getOrDefault(ingredient.getId(), 0);
+
+        holder.tvTitle.setText(ingredient.getName());
+        holder.tvQuantity.setText(quantity + "%");
+        holder.btnEdit.setOnClickListener(v -> listener.onEdit(ingredient));
+        holder.btnDelete.setOnClickListener(v -> listener.onDelete(ingredient));
+        holder.itemView.setOnClickListener(v -> listener.onItemClick(ingredient));
+    }
+
+    @Override
+    public int getItemCount() {
+        return ingredients.size();
+    }
+
+    public static class ViewHolder extends RecyclerView.ViewHolder {
+        TextView tvTitle, tvQuantity;
+        Button btnEdit, btnDelete;
+
+        public ViewHolder(@NonNull View itemView) {
+            super(itemView);
+            tvTitle = itemView.findViewById(R.id.tvIngredientTitle);
+            tvQuantity = itemView.findViewById(R.id.tvIngredientQuantity);
+            btnEdit = itemView.findViewById(R.id.btnEditIngredient);
+            btnDelete = itemView.findViewById(R.id.btnDeleteIngredient);
+        }
+    }
+
+    public void setIngredients(List<Ingredient> newIngredients, HashMap<Integer, Integer> newQuantitiesMap) {
+        this.ingredients = newIngredients;
+        this.quantitiesMap = newQuantitiesMap;
+    }
+}
