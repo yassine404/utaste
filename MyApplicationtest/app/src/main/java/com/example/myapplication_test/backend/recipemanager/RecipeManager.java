@@ -84,4 +84,23 @@ public class RecipeManager {
     {
         Log.d("RecipeManager", "getAllRecipes called, recipes size: " + recipes.size());return recipes;
     }
+
+
+    public double[] getBilanOfRecipe(int recipe_id) {
+        double[] bilan = new double[5];
+
+        Recipe recipe = RecipeManager.getRecipeById(recipe_id);
+        if (recipe == null) return bilan;
+        HashMap<Integer, Integer> ingredients_ref = recipe.getIngredientsReference();
+
+
+        for (int id : recipe.getIngredientsReference().keySet()) {
+            Ingredient ingredient = IngredientManager.getIngredientById(id);
+            double[] currentIngredientBilan = ingredient.getNutritionalFacts();
+            for (int j = 0; j < 5; j++) {
+                bilan[j] += currentIngredientBilan[j] * ingredients_ref.get(id) / 100;
+            }
+        }
+        return bilan;
+    }
 }
