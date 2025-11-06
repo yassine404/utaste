@@ -1,0 +1,59 @@
+@startuml sequence_suppression_recette
+
+title Sequence Diagram - Suppression of a Recipe
+
+actor Chef
+participant "RecipeListActivity" as RecipeList
+participant "RecipeAdapter" as Adapter
+participant "RecipeManager" as RecipeMgr
+participant "DBHandler" as DB
+database "SQLite Database" as SQLite
+
+Chef -> RecipeList : View recipe list
+activate RecipeList
+
+RecipeList -> Adapter : Display recipes
+activate Adapter
+Adapter --> Chef : Show recipe items
+deactivate Adapter
+
+Chef -> RecipeList : Click "Delete" on recipe
+RecipeList -> Adapter : onDelete(recipe)
+activate Adapter
+
+Adapter -> RecipeList : Call listener.onDelete(recipe)
+deactivate Adapter
+
+RecipeList -> RecipeMgr : deleteRecipe(context, recipe)
+activate RecipeMgr
+
+RecipeMgr -> DB : getInstance(context)
+activate DB
+DB --> RecipeMgr : db instance
+
+RecipeMgr -> DB : getWritableDatabase().delete(RECIPES,\n"id = ?", recipeId)
+DB -> SQLite : DELETE FROM recipes\nWHERE id = ?
+activate SQLite
+SQLite --> DB : Success
+deactivate SQLite
+
+DB --> RecipeMgr : Delete complete
+deactivate DB
+
+RecipeMgr -> RecipeMgr : recipes.removeIf(r -> r.getId() == recipe.getId())
+
+RecipeMgr --> RecipeList : Recipe deleted
+deactivate RecipeMgr
+
+RecipeList -> RecipeList : recipes.remove(recipe)
+
+RecipeList -> Adapter : notifyDataSetChanged()
+activate Adapter
+Adapter -> Adapter : Update displayed list
+Adapter --> RecipeList : List refreshed
+deactivate Adapter
+
+RecipeList --> Chef : Display updated list
+deactivate RecipeList
+
+@enduml

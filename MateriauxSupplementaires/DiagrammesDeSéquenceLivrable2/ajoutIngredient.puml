@@ -1,0 +1,150 @@
+@startuml sequence_ajout_ingredient
+
+title Sequence Diagram - Addition of an Ingredient in a Recipe
+
+actor Chef
+participant "IngredientsActivity" as IngredientList
+participant "AddEditIngredientActivity" as AddEditIngredient
+participant "BarcodeScanner" as Scanner
+participant "IngredientManager" as IngredMgr
+participant "Ingredient" as Ingredient
+participant "RecipeManager" as RecipeMgr
+participant "Recipe" as Recipe
+participant "DBHandler" as DB
+database "SQLite Database" as SQLite
+
+Chef -> IngredientList : Click "Add Ingredient"
+activate IngredientList
+
+IngredientList -> AddEditIngredient : startActivityForResult(recipeId)
+activate AddEditIngredient
+
+AddEditIngredient -> AddEditIngredient : Initialize views\n(etTitle, etQuantity)
+
+Chef -> AddEditIngredient : Click "Scan Barcode"
+
+AddEditIngredient -> Scanner : Launch barcode scanner
+activate Scanner
+Scanner --> AddEditIngredient : Return scannedBarcode
+deactivate Scanner
+
+AddEditIngredient -> AddEditIngredient : handleScannedBarcode(barcode)
+
+AddEditIngredient -> IngredMgr : getIngredientByBarcode(barcode)
+activate IngredMgr
+
+IngredMgr -> IngredMgr : Search in ingredients list
+
+alt Ingredient exists
+    IngredMgr --> AddEditIngredient : existingIngredient
+    deactivate IngredMgr
+    
+    AddEditIngredient -> AddEditIngredient : etTitle.setText(ingredient.getName())
+    AddEditIngredient --> Chef : Display ingredient name
+    
+else Ingredient does not exist
+    IngredMgr --> AddEditIngredient : null
+    deactivate IngredMgr
+    
+    AddEditIngredient -> AddEditIngredient : showCreateIngredientDialog(barcode)
+    AddEditIngredient --> Chef : Show dialog "Enter ingredient name"
+    
+    Chef -> AddEditIngredient : Enter ingredient name
+    
+    AddEditIngredient -> IngredMgr : addIngredient(context, name, barcode)
+    activate IngredMgr
+    
+    IngredMgr -> Ingredient : new Ingredient(name, barcode)
+    activate Ingredient
+    Ingredient -> Ingredient : id = ++IngredientManager.new_id
+    Ingredient --> IngredMgr : ingredient instance
+    deactivate Ingredient
+    
+    IngredMgr -> IngredMgr : ingredients.add(ingredient)
+    
+    IngredMgr -> DB : getInstance(context)
+    activate DB
+    DB --> IngredMgr : db instance
+    
+    IngredMgr -> DB : insert(INGREDIENTS, name, barcode)
+    DB -> SQLite : INSERT INTO ingredients\nVALUES (...)
+    activate SQLite
+    SQLite --> DB : Success
+    deactivate SQLite
+    
+    DB --> IngredMgr : Insert complete
+    deactivate DB
+    
+    IngredMgr --> AddEditIngredient : Ingredient created
+    deactivate IngredMgr
+    
+    AddEditIngredient -> AddEditIngredient : etTitle.setText(name)
+    AddEditIngredient --> Chef : Display new ingredient
+end
+
+Chef -> AddEditIngredient : Enter quantity (%)
+
+Chef -> AddEditIngredient : Click "Save"
+
+AddEditIngredient -> AddEditIngredient : Validate fields
+alt Name is empty
+    AddEditIngredient -> AddEditIngredient : Show error "Veuillez scanner"
+    AddEditIngredient --> Chef : Display error
+else Quantity invalid
+    AddEditIngredient -> AddEditIngredient : Show error "Quantité invalide"
+    AddEditIngredient --> Chef : Display error
+else Validation OK
+    AddEditIngredient -> RecipeMgr : getRecipeById(recipeId)
+    activate RecipeMgr
+    RecipeMgr --> AddEditIngredient : recipe
+    deactivate RecipeMgr
+    
+    AddEditIngredient -> IngredMgr : getIngredientByBarcode(scannedBarcode)
+    activate IngredMgr
+    IngredMgr --> AddEditIngredient : ingredient
+    deactivate IngredMgr
+    
+    AddEditIngredient -> Recipe : addIngredient(context, ingredient.getId(), quantity)
+    activate Recipe
+    
+    Recipe -> Recipe : ingredients.put(ingredient_id, quantity)
+    
+    Recipe -> RecipeMgr : modifyRecipe(context, this,\n"ingredients_and_quantity", ingredients.toString())
+    activate RecipeMgr
+    
+    RecipeMgr -> DB : getInstance(context)
+    activate DB
+    DB --> RecipeMgr : db instance
+    
+    RecipeMgr -> DB : getWritableDatabase().update(RECIPES,\nvalues, "id = ?", recipeId)
+    DB -> SQLite : UPDATE recipes\nSET ingredients_and_quantity = ?\nWHERE id = ?
+    activate SQLite
+    SQLite --> DB : Success
+    deactivate SQLite
+    
+    DB --> RecipeMgr : Update complete
+    deactivate DB
+    
+    RecipeMgr --> Recipe : Modified
+    deactivate RecipeMgr
+    
+    Recipe --> AddEditIngredient : Ingredient added
+    deactivate Recipe
+    
+    AddEditIngredient -> AddEditIngredient : setResult(RESULT_OK)
+    AddEditIngredient -> IngredientList : finish()
+    deactivate AddEditIngredient
+    
+    IngredientList -> RecipeMgr : getRecipeById(recipeId)
+    activate RecipeMgr
+    RecipeMgr --> IngredientList : Updated recipe
+    deactivate RecipeMgr
+    
+    IngredientList -> IngredientList : loadIngredients()
+    IngredientList -> IngredientList : adapter.notifyDataSetChanged()
+    IngredientList --> Chef : Display updated list
+end
+
+deactivate IngredientList
+
+@enduml
