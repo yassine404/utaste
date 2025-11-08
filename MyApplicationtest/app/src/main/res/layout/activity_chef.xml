@@ -64,30 +64,11 @@
                 android:layout_height="wrap_content"
                 android:text="Ajouter un ingrédient (QR code)" />
 
-            <Button
-                android:id="@+id/btnEditIngredient"
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvIngredientList"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Modifier quantité ingrédient" />
-
-            <Button
-                android:id="@+id/btnDeleteIngredient"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Supprimer un ingrédient" />
-
-            <!-- Section Informations nutritionnelles -->
-            <Button
-                android:id="@+id/btnNutritionInfo"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Infos nutritionnelles (OpenFoodFacts)" />
-
-            <Button
-                android:id="@+id/btnCalorieSummary"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Calculer le bilan nutritionnel" />
+                android:layout_marginTop="16dp"/>
 
             <!-- Déconnexion -->
             <Button
