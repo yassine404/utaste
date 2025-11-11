@@ -108,6 +108,30 @@ public class Ingredient implements IngredientInterface {
                     case "\"proteins_100g\"" -> retrn[4] = Double.parseDouble(data[1]);
                 }
             }
+
+            if (info_qtity.length == 1)
+            {
+                char[] chars = info_qtity[0].split("\"")[3].toCharArray();
+                int i = 0;
+                for (Character chr : chars)
+                {
+                    if (!Character.isDigit(chr) && chr != '.') {
+                        String ea = "\"quantity\":\"";
+                        int idx = line.indexOf(ea);
+
+                        if (idx != -1) {
+                            int pos = idx + ea.length() + i;
+                            StringBuilder sb = new StringBuilder(line);
+                            sb.insert(pos, ' ');
+                            line = sb.toString();
+                            info_qtity = line.split("\\{")[3].split("\\}")[1].split(",")[1].split(" ");
+                            break;
+                        }
+                    }
+                    i++;
+                }
+            }
+
             if (info_qtity.length > 1)
             {
                 switch(info_qtity[1].split("\"")[0])
