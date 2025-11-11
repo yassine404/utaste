@@ -26,7 +26,7 @@ public class NutritionSummaryActivity extends AppCompatActivity {
         rvNutrition.setLayoutManager(new LinearLayoutManager(this));
 
         // Récupérer la liste de double passée depuis l'intent
-        List<Double> nutritionValues = (List<Double>) getIntent().getSerializableExtra("nutrition_values");
+        double[] nutritionValues = (double[]) getIntent().getSerializableExtra("nutrition_values");
 
         NutritionAdapter adapter = new NutritionAdapter(nutritionValues);
         rvNutrition.setAdapter(adapter);

@@ -69,7 +69,7 @@ public class Ingredient implements IngredientInterface {
     public double[] getNutritionalFacts() { // format: double array with params:[energy, fat, carbohydrates, sugars, proteins]
 
         double[] retrn = new double[6];
-        String url = "https://world.openfoodfacts.net/api/v2/product/"+barcode+"?fields=nutriments.energy_100g,nutriments.fat_100g,nutriments.carbohydrates_100g,nutriments.sugars_100g,nutriments.protein_100g";
+        String url = "https://world.openfoodfacts.net/api/v2/product/"+barcode+"?fields=nutriments.energy_100g,nutriments.fat_100g,nutriments.carbohydrates_100g,nutriments.sugars_100g,nutriments.protein_100g,quantity";
         URL raw_data;
         try {
             raw_data = new URL(url);
@@ -91,6 +91,7 @@ public class Ingredient implements IngredientInterface {
                 new InputStreamReader(conn.getInputStream()))) {
             String line = reader.readLine();
             if (line.contains("\"product\":{}")) return retrn;
+            Log.d("buyt",line);
             String[] info = line.split("\\{")[3].split("\\}")[0].split(",");
             String[] info_qtity = line.split("\\{")[3].split("\\}")[1].split("," )[1].split(" ");
 
