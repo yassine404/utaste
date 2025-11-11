@@ -14,7 +14,9 @@ import com.example.myapplication_test.backend.recipemanager.Recipe;
 import com.example.myapplication_test.backend.recipemanager.RecipeManager;
 import com.example.myapplication_test.backend.recipemanager.IngredientManager;
 
+import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 public class RecipeListActivity extends AppCompatActivity {
@@ -59,6 +61,18 @@ public class RecipeListActivity extends AppCompatActivity {
                 intent.putExtra("recipeId", recipe.getId()); // Utiliser l'ID au lieu du nom
                 startActivity(intent);
             }
+            @Override
+            public void onBilanClik(Recipe recipe) {
+                Intent intent = new Intent(RecipeListActivity.this, NutritionSummaryActivity.class);
+                //List<Double> nutritionValues = recipe.getNutritionValues();  // Supposé que ta classe Recipe possède cette méthode
+
+                // Exemple statique sinon :
+                List<Double> nutritionValues = Arrays.asList(250.0, 10.0, 30.0, 5.0, 15.0);
+
+                intent.putExtra("nutrition_values", (Serializable) nutritionValues);
+                startActivity(intent);
+            }
+
         });
 
         recyclerView.setAdapter(adapter);
@@ -68,6 +82,8 @@ public class RecipeListActivity extends AppCompatActivity {
             Intent intent = new Intent(this, EditRecipeActivity.class);
             startActivityForResult(intent, REQUEST_CODE_ADD_RECIPE);
         });
+        
+
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             int left = insets.getInsets(WindowInsetsCompat.Type.systemBars()).left;

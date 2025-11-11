@@ -103,4 +103,14 @@ public class RecipeManager {
         }
         return bilan;
     }
+    public static boolean isIngredientUsed(int ingredientId) {
+        for (Recipe recipe : recipes) {
+            HashMap<Integer, Integer> ingredientMap = recipe.getIngredientsReference();
+            if (ingredientMap != null && ingredientMap.containsKey(ingredientId)) {
+                return true; // L'ingrédient est utilisé dans cette recette
+            }
+        }
+        return false; // L'ingrédient n'est dans aucune recette
+    }
+
 }

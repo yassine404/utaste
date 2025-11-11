@@ -69,6 +69,7 @@ public class AddEditIngredientActivity extends AppCompatActivity {
             options.setPrompt("Scannez le code-barres de l'ingrédient");
             options.setBeepEnabled(true);
             options.setOrientationLocked(true);
+            options.setDesiredBarcodeFormats(ScanOptions.ALL_CODE_TYPES);
             barcodeLauncher.launch(options);
         });
 
