@@ -68,7 +68,7 @@ public class IngredientsActivity extends AppCompatActivity implements Ingredient
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
         tvEmpty = findViewById(R.id.tvEmptyIngredients);
 
-        adapter = new IngredientsAdapter(ingredients, quantitiesMap, this);
+        adapter = new IngredientsAdapter(ingredients, quantitiesMap, true,this);
         recyclerView.setAdapter(adapter);
 
         updateListVisibility();
