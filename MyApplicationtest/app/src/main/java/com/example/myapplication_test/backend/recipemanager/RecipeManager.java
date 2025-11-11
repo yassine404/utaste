@@ -98,7 +98,7 @@ public class RecipeManager {
             Ingredient ingredient = IngredientManager.getIngredientById(id);
             double[] currentIngredientBilan = ingredient.getNutritionalFacts();
             for (int j = 0; j < 5; j++) {
-                bilan[j] += currentIngredientBilan[j] * ingredients_ref.get(id) / 100;
+                bilan[j] += currentIngredientBilan[j] * (ingredients_ref.get(id) / 100) * currentIngredientBilan[5] / 100;
             }
         }
         return bilan;

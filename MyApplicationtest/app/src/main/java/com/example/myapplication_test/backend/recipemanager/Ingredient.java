@@ -68,7 +68,7 @@ public class Ingredient implements IngredientInterface {
 
     public double[] getNutritionalFacts() { // format: double array with params:[energy, fat, carbohydrates, sugars, proteins]
 
-        double[] retrn = new double[5];
+        double[] retrn = new double[6];
         String url = "https://world.openfoodfacts.net/api/v2/product/"+barcode+"?fields=nutriments.energy_100g,nutriments.fat_100g,nutriments.carbohydrates_100g,nutriments.sugars_100g,nutriments.protein_100g";
         URL raw_data;
         try {
@@ -89,11 +89,16 @@ public class Ingredient implements IngredientInterface {
 
         try (BufferedReader reader = new BufferedReader(
                 new InputStreamReader(conn.getInputStream()))) {
-            String[] info = reader.readLine().split("\\{")[3].split("\\}")[0].split(",");
+            String line = reader.readLine();
+            if (line.contains("\"product\":{}")) return retrn;
+            String[] info = line.split("\\{")[3].split("\\}")[0].split(",");
+            String[] info_qtity = line.split("\\{")[3].split("\\}")[1].split("," )[1].split(" ");
 
-            for (String dat : info) {
+            for (String dat : info)
+            {
                 String[] data = dat.split(":");
-                switch (data[0]) {
+                switch (data[0])
+                {
                     case "\"energy_100g\"" -> retrn[0] = Double.parseDouble(data[1]);
                     case "\"fat_100g\"" -> retrn[1] = Double.parseDouble(data[1]);
                     case "\"carbohydrates_100g\"" -> retrn[2] = Double.parseDouble(data[1]);
@@ -101,6 +106,27 @@ public class Ingredient implements IngredientInterface {
                     case "\"proteins_100g\"" -> retrn[4] = Double.parseDouble(data[1]);
                 }
             }
+            switch(info_qtity[1].split("\"")[0])
+            {
+                case "kg" -> retrn[5] = 1000.0;
+                case "hg" -> retrn[5] = 100.0;
+                case "dag" -> retrn[5] = 10.0;
+                case "g" -> retrn[5] = 1.0;
+                case "dg" -> retrn[5] = 0.1;
+                case "cg" -> retrn[5] = 0.01;
+                case "mg" -> retrn[5] = 0.001;
+
+                case "kl" -> retrn[5] = 1000.0;
+                case "hl" -> retrn[5] = 100.0;
+                case "dal" -> retrn[5] = 10.0;
+                case "l" -> retrn[5] = 1.0;
+                case "dl" -> retrn[5] = 0.1;
+                case "cl" -> retrn[5] = 0.01;
+                case "ml" -> retrn[5] = 0.001;
+            }
+            retrn[5] *= Integer.parseInt(info_qtity[0].toLowerCase().split("\"quantity\":\"")[1]);
+            System.out.println(retrn[5]);
+
         } catch (IOException e) {
             System.out.println(e);
             return retrn;
