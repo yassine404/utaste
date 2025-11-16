@@ -12,9 +12,9 @@ import java.util.List;
 public class NutritionAdapter extends RecyclerView.Adapter<NutritionAdapter.ViewHolder> {
 
     private final String[] labels = {"Energy", "Fat", "Carbohydrates", "Sugars", "Proteins"};
-    private final List<Double> values;
+    private final double[] values;
 
-    public NutritionAdapter(List<Double> values) {
+    public NutritionAdapter(double[] values) {
         this.values = values;
     }
 
@@ -36,12 +36,12 @@ public class NutritionAdapter extends RecyclerView.Adapter<NutritionAdapter.View
     @Override
     public void onBindViewHolder(NutritionAdapter.ViewHolder holder, int position) {
         holder.tvLabel.setText(labels[position]);
-        holder.tvValue.setText(String.valueOf(values.get(position)));
+        holder.tvValue.setText(String.valueOf(values[position]));
     }
 
     @Override
     public int getItemCount() {
-        return values.size();
+        return values.length;
     }
 }
 

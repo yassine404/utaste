@@ -2,6 +2,7 @@ package com.example.myapplication_test;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.StrictMode;
 import android.view.MenuItem;
 import android.widget.Button;
 import androidx.activity.EdgeToEdge;
@@ -31,6 +32,12 @@ public class RecipeListActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_recipe_list);
+
+        if (android.os.Build.VERSION.SDK_INT > 9) {
+            StrictMode.ThreadPolicy policy = new StrictMode.ThreadPolicy.Builder().permitAll().build();
+            StrictMode.setThreadPolicy(policy);
+        }
+
 
         // Charger les données depuis SQLite au démarrage
         IngredientManager.loadIngredientsFromDB(this);
@@ -64,10 +71,10 @@ public class RecipeListActivity extends AppCompatActivity {
             @Override
             public void onBilanClik(Recipe recipe) {
                 Intent intent = new Intent(RecipeListActivity.this, NutritionSummaryActivity.class);
-                //List<Double> nutritionValues = recipe.getNutritionValues();  // Supposé que ta classe Recipe possède cette méthode
+                double[] nutritionValues = RecipeManager.getBilanOfRecipe(recipe.getId());  // getNutritionValues est la methode présente dans recipe pour recupere le bilan
 
                 // Exemple statique sinon :
-                List<Double> nutritionValues = Arrays.asList(250.0, 10.0, 30.0, 5.0, 15.0);
+                //List<Double> nutritionValues = Arrays.asList(250.0, 10.0, 30.0, 5.0, 15.0);
 
                 intent.putExtra("nutrition_values", (Serializable) nutritionValues);
                 startActivity(intent);

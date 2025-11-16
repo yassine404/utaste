@@ -7,6 +7,7 @@ import android.util.Log;
 import com.example.myapplication_test.backend.database.DBHandler;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 
@@ -86,7 +87,7 @@ public class RecipeManager {
     }
 
 
-    public double[] getBilanOfRecipe(int recipe_id) {
+    public static double[] getBilanOfRecipe(int recipe_id) {
         double[] bilan = new double[5];
 
         Recipe recipe = RecipeManager.getRecipeById(recipe_id);
@@ -98,7 +99,8 @@ public class RecipeManager {
             Ingredient ingredient = IngredientManager.getIngredientById(id);
             double[] currentIngredientBilan = ingredient.getNutritionalFacts();
             for (int j = 0; j < 5; j++) {
-                bilan[j] += currentIngredientBilan[j] * (ingredients_ref.get(id) / 100) * currentIngredientBilan[5] / 100;
+                bilan[j] += currentIngredientBilan[j] * (((double) ingredients_ref.get(id)) / 100) * currentIngredientBilan[5] / 100;
+                //Log.d("eeeeeeeééeee", currentIngredientBilan[j] + " and "+ ingredients_ref.get(id)/100);
             }
         }
         return bilan;
