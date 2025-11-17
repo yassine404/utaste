@@ -7,6 +7,7 @@ import android.util.Log;
 import com.example.myapplication_test.backend.database.DBHandler;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 
@@ -84,4 +85,34 @@ public class RecipeManager {
     {
         Log.d("RecipeManager", "getAllRecipes called, recipes size: " + recipes.size());return recipes;
     }
+
+
+    public static double[] getBilanOfRecipe(int recipe_id) {
+        double[] bilan = new double[5];
+
+        Recipe recipe = RecipeManager.getRecipeById(recipe_id);
+        if (recipe == null) return bilan;
+        HashMap<Integer, Integer> ingredients_ref = recipe.getIngredientsReference();
+
+
+        for (int id : recipe.getIngredientsReference().keySet()) {
+            Ingredient ingredient = IngredientManager.getIngredientById(id);
+            double[] currentIngredientBilan = ingredient.getNutritionalFacts();
+            for (int j = 0; j < 5; j++) {
+                bilan[j] += currentIngredientBilan[j] * (((double) ingredients_ref.get(id)) / 100) * currentIngredientBilan[5] / 100;
+                //Log.d("eeeeeeeééeee", currentIngredientBilan[j] + " and "+ ingredients_ref.get(id)/100);
+            }
+        }
+        return bilan;
+    }
+    public static boolean isIngredientUsed(int ingredientId) {
+        for (Recipe recipe : recipes) {
+            HashMap<Integer, Integer> ingredientMap = recipe.getIngredientsReference();
+            if (ingredientMap != null && ingredientMap.containsKey(ingredientId)) {
+                return true; // L'ingrédient est utilisé dans cette recette
+            }
+        }
+        return false; // L'ingrédient n'est dans aucune recette
+    }
+
 }

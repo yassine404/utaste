@@ -62,12 +62,18 @@ public class DBHandler extends SQLiteOpenHelper
     public static final String INGREDIENT_NAME = "name";
     public static final String INGREDIENT_BARCODE = "barcode";
 
+    private static DBHandler mockInstance = null;
+
+    public static void setMockInstance(DBHandler mock) {
+        mockInstance = mock;
+    }
 
     private DBHandler(Context context) {
         super(context, DATABASE_NAME, null, DATABASE_VERSION);
     }
 
     public static synchronized DBHandler getInstance(Context context) {
+        if (mockInstance != null) return mockInstance;
         if (instance == null) {
             instance = new DBHandler(context.getApplicationContext());
         }
