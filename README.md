@@ -1,22 +1,21 @@
 # Projet SEG2505 | Groupe 16
-*Progrès: Livrable 2/4*
+*Progrès: Livrable 3/4*
 
 ## Description du projet
 uTaste est une application Android de gestion de restaurant offrant un contrôle d'accès basé sur les rôles pour les administrateurs, les chefs et les serveurs. Ce livrable (Livrable 1) se concentre sur l'authentification des utilisateurs et la gestion de base des utilisateurs.
 
 ---
 
-## Livrable 2
+## Livrable 3
 
 ### Les mises à jour
-- Ajout de la persistance des données avec SQLite (DBHandler)
-- Implémentation de la gestion complète des recettes pour les chefs
-- Implémentation de la gestion des ingrédients avec support de codes-barres
-- Ajout d'une galerie d'images locale pour les recettes
-- Implémentation de RecipeManager et IngredientManager pour la gestion centralisée
-- Ajout de la fonctionnalité de réinitialisation de base de données pour l'administrateur
-- Amélioration du système de navigation avec RecyclerViews
-- Ajout de champs description pour les recettes
+- Intégration API OpenFoodFacts : Récupération automatique des informations nutritionnelles via codes-barres
+- Calcul du bilan nutritionnel : Calcul automatique des valeurs nutritionnelles pour les recettes complètes
+- Interface utilisateur améliorée pour les Serveurs : Accès en lecture seule aux recettes et informations nutritionnelles
+- Tests unitaires complets : Ajout de tests pour les recettes, ingrédients et calculs nutritionnels
+- Support de test avec mocking : Intégration de Mockito et Robolectric pour les tests
+- Validation des ingrédients : Vérification si un ingrédient est utilisé avant suppression
+- Affichage des informations nutritionnelles : Nouvelle activité dédiée pour visualiser les valeurs nutritionnelles
 
 ### Fonctionnalités actuelles
 - Authentification des utilisateurs : Système de connexion sécurisé avec validation d'email et mot de passe
@@ -26,13 +25,16 @@ uTaste est une application Android de gestion de restaurant offrant un contrôle
   - Ajouter de nouveaux utilisateurs (Serveurs)
   - Modifier les informations des utilisateurs existants (nom, email, mot de passe, rôle)
   - Supprimer des utilisateurs
-  - NOUVEAU : Réinitialiser complètement la base de données (supprime les serveurs, toutes les recettes et tous les ingrédients)
+  - Réinitialiser complètement la base de données (supprime les serveurs, toutes les recettes et tous les ingrédients)
 - Gestion des recettes (Chef uniquement) :
   - Voir la liste de toutes les recettes
   - Ajouter de nouvelles recettes avec nom, description et image
   - Modifier les recettes existantes
   - Supprimer des recettes
   - Sélectionner une image depuis une galerie locale intégrée
+  - NOUVEAU : Visualiser les informations nutritionnelles complètes d'une recette (Chef)
+  - NOUVEAU : Calcul automatique des valeurs nutritionnelles (kJ, lipides, glucides, sucres, protéines)
+  - NOUVEAU : Récupération des données nutritionnelles via l’API OpenFoodFacts
 - Gestion des ingrédients (Chef uniquement) :
   - Voir la liste des ingrédients pour chaque recette
   - Ajouter des ingrédients via scan de code-barres ou création manuelle
@@ -45,9 +47,14 @@ uTaste est une application Android de gestion de restaurant offrant un contrôle
 - Gestion de session : Suit l'utilisateur actuellement connecté
 - Persistance des données : Base de données SQLite pour stocker utilisateurs, recettes et ingrédients
 - Chargement automatique : Les données sont chargées depuis la base de données au démarrage
+- Tests unitaires
+  - RecetteUnitTest.java : Tests complets pour la gestion des recettes et ingrédients (x10)
+  - VendeurUnitTest.java : Tests pour la gestion des utilisateurs serveurs (x10)
+  - Utilisation de Mockito pour mocker les dépendances (Context, DBHandler)
+  - Utilisation de Robolectric pour les tests Android
 
 ### Détails
-La priorité pour ce livrable s'agit d'implémenter la gestion complète des recettes et des ingrédients pour les chefs, avec une persistance robuste des données. Le système permet maintenant aux chefs de créer et gérer des recettes avec leurs ingrédients, en utilisant la technologie de scan de codes QR pour faciliter l'identification des ingrédients.
+La priorité pour ce livrable est d’intégrer toutes les fonctionnalités avancées du rôle de Chef, notamment la récupération d’informations nutritionnelles pertinentes pour chaque ingrédient à partir de l’identifiant obtenu via le QR code. Le système affiche désormais ces données sous forme de liste détaillant au moins cinq paramètres fournis par OpenFoodFacts. Il calcule également automatiquement le bilan énergétique ainsi que les valeurs en glucides, lipides et protéines pour chaque recette selon les proportions déclarées. Enfin, des tests unitaires JUnit ont été ajoutés pour valider la gestion des instances de « vendeur » et la gestion complète des ingrédients, incluant le calcul nutritionnel.
 
 ---
 
@@ -58,6 +65,7 @@ La priorité pour ce livrable s'agit d'implémenter la gestion complète des rec
 - Android Studio (Arctic Fox ou version ultérieure)
 - Android SDK (API Level 21 ou supérieur)
 - Java 8 ou supérieur
+- Connexion Internet 
 
 ### Étapes de reconstruction
 
@@ -85,18 +93,103 @@ La priorité pour ce livrable s'agit d'implémenter la gestion complète des rec
 
 ---
 
+## Scénario de validation
+
+Ce scénario montre comment vérifier que le projet fonctionne correctement.
+
+Installation
+1. Cloner le dépôt : git clone <url-du-projet>
+2. Ouvrir le projet dans Android Studio
+3. Synchroniser Gradle
+4. Lancer l'application sur un émulateur ou appareil Android
+
+Test 1 : Gestion des recettes avec informations nutritionnelles (Chef)
+
+1. L'utilisateur ouvre l'application
+2. Il se connecte avec les identifiants Chef
+3. Il accède à la section "Gestion des recettes"
+4. Il crée une nouvelle recette :
+   - Nom : "Gâteau au chocolat"
+   - Description : "Un délicieux gâteau"
+   - Sélectionne une image de la galerie
+5. Il ajoute des ingrédients via scan de code-barres :
+   - Scanne un code-barres valide (ex: produit OpenFoodFacts)
+   - Entre la quantité (ex: 60%)
+   - Répète pour un deuxième ingrédient (ex: 40%)
+6. Il visualise les informations nutritionnelles de la recette
+7. Le système affiche :
+   - Énergie (kJ) pour la recette totale
+   - Lipides (g) pour la recette totale
+   - Glucides (g) pour la recette totale
+   - Sucres (g) pour la recette totale
+   - Protéines (g) pour la recette totale
+8. Pour chaque ingrédient, le système affiche :
+   - `energy for 100g: X.XX kJ`
+   - `fat for 100g: X.XX g`
+   - `carbohydrates for 100g: X.XX g`
+   - `sugars for 100g: X.XX g`
+   - `proteins for 100g: X.XX g`
+
+Test 2 : Gestion des utilisateurs (Administrateur)
+
+1. L'utilisateur se déconnecte
+2. Il se connecte avec les identifiants Admin
+3. Il accède à la section "Gestion des utilisateurs"
+4. Il ajoute un nouveau serveur :
+   - Nom : "Jean Dupont"
+   - Email : "jean@utaste.com"
+   - Mot de passe : "serveur123"
+   - Rôle : WAITER
+5. Le nouveau serveur apparaît dans la liste
+6. Il modifie le serveur (changement de nom)
+7. Il supprime le serveur
+8. La liste est mise à jour correctement
+
+### Critères de réussite
+
+- Pas d'erreur au lancement de l'application
+- L'authentification fonctionne pour les trois rôles (Admin, Chef, Serveur)
+- Les recettes peuvent être créées, modifiées et supprimées par le Chef
+- Les codes-barres sont correctement scannés et les ingrédients ajoutés
+- Les informations nutritionnelles sont récupérées depuis l'API OpenFoodFacts
+- Le bilan nutritionnel est calculé correctement selon les proportions
+- Les valeurs affichées sont au format requis : "parameter for 100g: value unit"
+- Les tests unitaires passent tous (20 tests au total : 10 pour RecetteUnitTest, 10 pour VendeurUnitTest)
+- L'interface répond correctement selon le rôle de l'utilisateur
+- La base de données persiste les données entre les sessions
+
+---
+
+### Limites connues
+
+Limitations actuelles du projet :
+1. **Dépendance Internet** : L'application nécessite une connexion Internet active pour récupérer les informations nutritionnelles. Sans connexion, les valeurs nutritionnelles ne peuvent pas être obtenues.
+2. **Base de données OpenFoodFacts** : Les informations nutritionnelles dépendent de la disponibilité des produits dans la base OpenFoodFacts. Certains codes-barres peuvent ne pas retourner de données.
+3. **Performance API** : Les appels API pour récupérer les informations nutritionnelles sont effectués de manière synchrone, ce qui peut causer un léger délai lors de l'affichage des informations nutritionnelles pour des recettes avec plusieurs ingrédients.
+4. **Validation des codes-barres** : L'application n'effectue pas de validation préalable des codes-barres avant l'appel API. Un code-barres invalide retournera des valeurs à zéro.
+5. **Gestion des proportions** : Le système ne valide pas automatiquement que la somme des proportions des ingrédients totalise 100%. Cela peut affecter la précision des calculs nutritionnels.
+6. **Cache des données nutritionnelles** : Les informations nutritionnelles sont récupérées à chaque consultation, sans système de cache. Cela peut entraîner des appels API répétés pour les mêmes ingrédients.
+7. **Tests environnementaux** : L'application a été testée principalement sur des émulateurs Android. Les tests sur différents appareils physiques peuvent révéler des variations de performance.
+8. **Gestion d'erreurs réseau** : La gestion des erreurs pour les échecs de connexion réseau est basique. L'application retourne des valeurs à zéro en cas d'échec, sans message d'erreur détaillé à l'utilisateur.
+9. **Permissions caméra** : Le scan de codes-barres nécessite l'autorisation d'accès à la caméra. Si l'utilisateur refuse cette permission, la fonctionnalité de scan ne sera pas disponible.
+
+---
+
 ## Matériaux supplémentaires
 
 Le dossier MateriauxSupplementaires contient :
 - Diagramme de classes complet
 - Diagramme de classes pour les fonctionnalités du livrable 1
-- NOUVEAU : Diagramme de classes pour les fonctionnalités du livrable 2
+- Diagramme de classes pour les fonctionnalités du livrable 2
+- NOUVEAU : Diagramme de classes pour les fonctionnalités du livrable 3
 - Diagramme d'activité complet
 - Diagramme d'activité pour les fonctionnalités du Livrable 1
-- NOUVEAU : Diagramme d'activité pour les fonctionnalités du Livrable 2
-- NOUVEAU : Dossier de diagrammes de séquence pour les nouveaux fonctionalités
+- Diagramme d'activité pour les fonctionnalités du Livrable 2
+- NOUVEAU : Diagramme d'activité pour les fonctionnalités du livrable 3
+- Dossier de diagrammes de séquence pour les nouveaux fonctionalités
 - Vidéo de démonstration pour le livrable 1
-- NOUVEAU : Vidéo de démonstration pour le livrable 2
+- Vidéo de démonstration pour le livrable 2
+- NOUVEAU : Vidéo de démonstration pour le livrable 3
 
 ---
 
@@ -108,5 +201,6 @@ Le dossier MateriauxSupplementaires contient :
 
 ## Versions
 
-Livrable 1 - Tag: `deliverable-1`
-Livrable 2 - Tag: `deliverable-2`
+- Livrable 1 - Tag: `deliverable-1`
+- Livrable 2 - Tag: `deliverable-2`
+- Livrable 3 - Tag: `deliverable-3`

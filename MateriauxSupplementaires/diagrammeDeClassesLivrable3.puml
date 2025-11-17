@@ -1,0 +1,210 @@
+@startuml uTaste_diagramme_de_classes_livrable_3
+
+enum Role {
+  ADMIN
+  CHEF
+  WAITER
+}
+
+interface UserInterface {
+  +getName(): String
+  +getEmail(): String
+  +getCreationDate(): LocalDateTime
+  +getLastModificationDate(): LocalDateTime
+  +getRole(): Role
+  +getId(): int
+}
+
+abstract class User {
+  -name: String
+  -pass: String
+  -email: String
+  -creationDate: LocalDateTime {readOnly}
+  -lastModificationDate: LocalDateTime
+  -role: Role {readOnly}
+  -id: int {readOnly}
+  
+  +User(name: String, pass: String, email: String, role: Role)
+  +User(id: int, name: String, pass: String, email: String, role: Role, creationDate: LocalDateTime, lastModificationDate: LocalDateTime)
+  +getName(): String
+  +getEmail(): String
+  +getCreationDate(): LocalDateTime
+  +getLastModificationDate(): LocalDateTime
+  +getRole(): Role
+  +getId(): int
+  +changeName(context: Context, n: String): void
+  +changePass(context: Context, n: String): void
+  +changeEmail(context: Context, n: String): void
+  #passMatch(pass: String): boolean
+}
+
+class Admin {
+  +Admin(name: String, pass: String, email: String)
+  +Admin(id: int, name: String, pass: String, email: String, creationDate: LocalDateTime, lastModificationDate: LocalDateTime)
+}
+
+class Chef {
+  +Chef(name: String, pass: String, email: String)
+  +Chef(id: int, name: String, pass: String, email: String, creationDate: LocalDateTime, lastModificationDate: LocalDateTime)
+}
+
+class Waiter {
+  +Waiter(name: String, pass: String, email: String)
+  +Waiter(id: int, name: String, pass: String, email: String, creationDate: LocalDateTime, lastModificationDate: LocalDateTime)
+}
+
+class UserManager {
+  +{static} users: List<User>
+  +{static} new_id: int
+  
+  -UserManager()
+  +{static} loadUsersFromDB(context: Context): void
+  +{static} authenticate(email: String, pass: String): User
+  +{static} addUser(context: Context, name: String, pass: String, email: String, role: Role): void
+  +{static} modifyUser(context: Context, user: User, what: String, n: String): void
+  +{static} deleteUser(context: Context, u: User): void
+  +{static} getUserById(id: int): User
+  +{static} getAllUsers(): List<User>
+}
+
+class SessionManager {
+  +{static} currentUser: User
+}
+
+interface RecipeInterface {
+  +getId(): int
+  +getName(): String
+  +getIngredientsReference(): HashMap<Integer, Integer>
+}
+
+class Recipe {
+  -id: int
+  -name: String
+  -description: String
+  -ingredients: HashMap<Integer, Integer>
+  -image: String
+  
+  +Recipe(name: String, ingredients: HashMap<Integer, Integer>, image: String, description: String)
+  +Recipe(id: int, name: String, ingredients: HashMap<Integer, Integer>, image: String, description: String)
+  +getId(): int
+  +getName(): String
+  +getIngredientsReference(): HashMap<Integer, Integer>
+  +getImage(): String
+  +getDescription(): String
+  +changeName(context: Context, n: String): void
+  +changeDescription(context: Context, desc: String): void
+  +addIngredient(context: Context, ingredient_id: int, quantity: int): void
+  +modifyIngredientQuantity(context: Context, ingredient_id: int, quantity: int): void
+  +removeIngredient(context: Context, ingredient_id: int): void
+  +changeImage(context: Context, n: String): void
+}
+
+class RecipeManager {
+  +{static} recipes: List<Recipe>
+  +{static} new_id: int
+  
+  -RecipeManager()
+  +{static} loadRecipesFromDB(context: Context): void
+  +{static} addRecipe(context: Context, name: String, ingredients: HashMap<Integer, Integer>, image: String, description: String): void
+  +{static} modifyRecipe(context: Context, recipe: Recipe, what: String, n: String): void
+  +{static} deleteRecipe(context: Context, recipe: Recipe): void
+  +{static} getRecipeById(id: int): Recipe
+  +{static} getAllRecipes(): List<Recipe>
+  +{static} getBilanOfRecipe(recipe_id: int): double[]
+  +{static} isIngredientUsed(ingredientId: int): boolean
+}
+
+interface IngredientInterface {
+  +getId(): int
+  +getName(): String
+  +getBarcode(): String
+  +changeName(ctx: Context, n: String): void
+  +changeBarcode(ctx: Context, n: String): void
+}
+
+class Ingredient {
+  -id: int
+  -name: String
+  -barcode: String
+  
+  +Ingredient(name: String, barcode: String)
+  +Ingredient(id: int, name: String, barcode: String)
+  +getName(): String
+  +getId(): int
+  +getBarcode(): String
+  +changeName(context: Context, n: String): void
+  +changeBarcode(context: Context, n: String): void
+  +getNutritionalFacts(): double[]
+}
+
+class IngredientManager {
+  +{static} ingredients: List<Ingredient>
+  +{static} new_id: int
+  
+  -IngredientManager()
+  +{static} getIngredientById(id: int): Ingredient
+  +{static} getIngredientByBarcode(barcode: String): Ingredient
+  +{static} loadIngredientsFromDB(context: Context): void
+  +{static} addIngredient(context: Context, name: String, barcode: String): void
+  +{static} modifyIngredient(context: Context, ingredient: Ingredient, what: String, n: String): void
+  +{static} deleteIngredient(context: Context, ingredient: Ingredient): void
+  +{static} getAllIngredients(): List<Ingredient>
+}
+
+class DBHandler {
+  -{static} instance: DBHandler
+  +{static} USERS: String
+  +{static} RECIPES: String
+  +{static} INGREDIENTS: String
+  
+  -DBHandler(context: Context)
+  +{static} getInstance(context: Context): DBHandler
+  +{static} setMockInstance(mockDb: DBHandler): void
+  +onCreate(db: SQLiteDatabase): void
+  +onUpgrade(db: SQLiteDatabase, oldVersion: int, newVersion: int): void
+  +insert(table: String, args: Object...): void
+  +getAllUsers(): List<User>
+  +getAllRecipes(): List<Recipe>
+  +getAllIngredients(): List<Ingredient>
+  +deleteENTIREDatabase(context: Context): void
+}
+
+UserInterface <|.. User
+User <|-- Admin
+User <|-- Chef
+User <|-- Waiter
+User "0..*" -- "1" Role : has >
+
+UserManager ..> User : manages
+UserManager ..> Role : uses
+UserManager ..> DBHandler : uses
+SessionManager ..> User : references
+
+RecipeInterface <|.. Recipe
+Recipe "1" *-- "0..*" Ingredient : contains (via HashMap) >
+
+RecipeManager ..> Recipe : manages
+RecipeManager ..> DBHandler : uses
+RecipeManager ..> IngredientManager : uses
+
+IngredientInterface <|.. Ingredient
+
+IngredientManager ..> Ingredient : manages
+IngredientManager ..> DBHandler : uses
+
+Chef "1" -- "0..*" Recipe : creates >
+
+note right of Ingredient
+  getNutritionalFacts() fetches data
+  from OpenFoodFacts API using barcode
+  Returns: [energy, fat, carbs, 
+  sugars, proteins, quantity]
+end note
+
+note right of RecipeManager
+  getBilanOfRecipe() calculates
+  nutritional information for
+  entire recipe based on ingredients
+end note
+
+@enduml
