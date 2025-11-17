@@ -201,6 +201,6 @@ Le dossier MateriauxSupplementaires contient :
 
 ## Versions
 
-Livrable 1 - Tag: `deliverable-1`
-Livrable 2 - Tag: `deliverable-2`
-Livrable 3 - Tag: `deliverable-3`
+- Livrable 1 - Tag: `deliverable-1`
+- Livrable 2 - Tag: `deliverable-2`
+- Livrable 3 - Tag: `deliverable-3`
