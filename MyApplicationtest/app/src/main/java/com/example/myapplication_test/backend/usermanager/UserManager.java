@@ -121,6 +121,4 @@ public class UserManager
         Log.d("UserManager", "getAllUsers called, users size: " + users.size());return users;
     }
 
-
-
 }
