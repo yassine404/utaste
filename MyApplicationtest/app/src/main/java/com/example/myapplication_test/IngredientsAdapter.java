@@ -22,11 +22,13 @@ public class IngredientsAdapter extends RecyclerView.Adapter<IngredientsAdapter.
     private List<Ingredient> ingredients;
     private HashMap<Integer, Integer> quantitiesMap; // Map pour stocker les quantités
     private final Listener listener;
+    private boolean showEditAndQuantity;
 
-    public IngredientsAdapter(List<Ingredient> ingredients, HashMap<Integer, Integer> quantitiesMap, Listener listener) {
+    public IngredientsAdapter(List<Ingredient> ingredients, HashMap<Integer, Integer> quantitiesMap, boolean showEditAndQuantity,Listener listener) {
         this.ingredients = ingredients;
         this.quantitiesMap = quantitiesMap;
         this.listener = listener;
+        this.showEditAndQuantity = showEditAndQuantity;
     }
 
     @Override
@@ -48,6 +50,14 @@ public class IngredientsAdapter extends RecyclerView.Adapter<IngredientsAdapter.
         holder.btnEdit.setOnClickListener(v -> listener.onEdit(ingredient));
         holder.btnDelete.setOnClickListener(v -> listener.onDelete(ingredient));
         holder.itemView.setOnClickListener(v -> listener.onItemClick(ingredient));
+
+        if (showEditAndQuantity) {
+            holder.btnEdit.setVisibility(View.VISIBLE);
+            holder.tvQuantity.setVisibility(View.VISIBLE);
+        } else {
+            holder.btnEdit.setVisibility(View.GONE);
+            holder.tvQuantity.setVisibility(View.GONE);
+        }
     }
 
     @Override

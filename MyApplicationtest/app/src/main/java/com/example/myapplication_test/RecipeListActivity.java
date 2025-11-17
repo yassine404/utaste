@@ -2,6 +2,7 @@ package com.example.myapplication_test;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.StrictMode;
 import android.view.MenuItem;
 import android.widget.Button;
 import androidx.activity.EdgeToEdge;
@@ -14,7 +15,9 @@ import com.example.myapplication_test.backend.recipemanager.Recipe;
 import com.example.myapplication_test.backend.recipemanager.RecipeManager;
 import com.example.myapplication_test.backend.recipemanager.IngredientManager;
 
+import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 public class RecipeListActivity extends AppCompatActivity {
@@ -29,6 +32,12 @@ public class RecipeListActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_recipe_list);
+
+        if (android.os.Build.VERSION.SDK_INT > 9) {
+            StrictMode.ThreadPolicy policy = new StrictMode.ThreadPolicy.Builder().permitAll().build();
+            StrictMode.setThreadPolicy(policy);
+        }
+
 
         // Charger les données depuis SQLite au démarrage
         IngredientManager.loadIngredientsFromDB(this);
@@ -59,6 +68,18 @@ public class RecipeListActivity extends AppCompatActivity {
                 intent.putExtra("recipeId", recipe.getId()); // Utiliser l'ID au lieu du nom
                 startActivity(intent);
             }
+            @Override
+            public void onBilanClik(Recipe recipe) {
+                Intent intent = new Intent(RecipeListActivity.this, NutritionSummaryActivity.class);
+                double[] nutritionValues = RecipeManager.getBilanOfRecipe(recipe.getId());  // getNutritionValues est la methode présente dans recipe pour recupere le bilan
+
+                // Exemple statique sinon :
+                //List<Double> nutritionValues = Arrays.asList(250.0, 10.0, 30.0, 5.0, 15.0);
+
+                intent.putExtra("nutrition_values", (Serializable) nutritionValues);
+                startActivity(intent);
+            }
+
         });
 
         recyclerView.setAdapter(adapter);
@@ -68,6 +89,8 @@ public class RecipeListActivity extends AppCompatActivity {
             Intent intent = new Intent(this, EditRecipeActivity.class);
             startActivityForResult(intent, REQUEST_CODE_ADD_RECIPE);
         });
+        
+
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             int left = insets.getInsets(WindowInsetsCompat.Type.systemBars()).left;

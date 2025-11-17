@@ -69,6 +69,7 @@ public class AddEditIngredientActivity extends AppCompatActivity {
             options.setPrompt("Scannez le code-barres de l'ingrédient");
             options.setBeepEnabled(true);
             options.setOrientationLocked(true);
+            options.setDesiredBarcodeFormats(ScanOptions.ALL_CODE_TYPES);
             barcodeLauncher.launch(options);
         });
 
@@ -110,7 +111,7 @@ public class AddEditIngredientActivity extends AppCompatActivity {
 
             if (ingredientId == null) {
                 // MODE AJOUT : ajouter l'ingrédient à la recette
-                Ingredient ingredient = (scannedBarcode != null)
+                Ingredient ingredient = (scannedBarcode != null )
                         ? IngredientManager.getIngredientByBarcode(scannedBarcode)
                         : null;
 
@@ -164,7 +165,7 @@ public class AddEditIngredientActivity extends AppCompatActivity {
         builder.setMessage("Cet ingrédient n'existe pas. Entrez son nom :");
 
         final EditText input = new EditText(this);
-        input.setHint("Nom de l'ingrédient");
+        input.setHint("Nom de l'ingrédient + Quantiter ");
         builder.setView(input);
 
         builder.setPositiveButton("Créer", (dialog, which) -> {

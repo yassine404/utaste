@@ -19,6 +19,7 @@ public class RecipeAdapter extends RecyclerView.Adapter<RecipeAdapter.ViewHolder
         void onEdit(Recipe recipe);
         void onDelete(Recipe recipe);
         void onIngredientsClick(Recipe recipe);
+        void onBilanClik(Recipe recipe);
     }
 
     private final List<Recipe> recipeList;
@@ -59,6 +60,7 @@ public class RecipeAdapter extends RecyclerView.Adapter<RecipeAdapter.ViewHolder
         holder.btnEdit.setOnClickListener(v -> listener.onEdit(recipe));
         holder.btnDelete.setOnClickListener(v -> listener.onDelete(recipe));
         holder.btnIngredients.setOnClickListener(v -> listener.onIngredientsClick(recipe));
+        holder.btnBilan.setOnClickListener(v -> {listener.onBilanClik(recipe);});
     }
 
     @Override
@@ -69,7 +71,7 @@ public class RecipeAdapter extends RecyclerView.Adapter<RecipeAdapter.ViewHolder
     public static class ViewHolder extends RecyclerView.ViewHolder {
         TextView tvName;
         ImageView ivImage;
-        Button btnEdit, btnDelete, btnIngredients;
+        Button btnEdit, btnDelete, btnIngredients, btnBilan;
 
         public ViewHolder(View itemView) {
             super(itemView);
@@ -78,6 +80,7 @@ public class RecipeAdapter extends RecyclerView.Adapter<RecipeAdapter.ViewHolder
             btnEdit = itemView.findViewById(R.id.btnEditRecipe);
             btnDelete = itemView.findViewById(R.id.btnDeleteRecipe);
             btnIngredients = itemView.findViewById(R.id.btnIngredients);
+            btnBilan = itemView.findViewById(R.id.btnBilan);
         }
     }
 }
