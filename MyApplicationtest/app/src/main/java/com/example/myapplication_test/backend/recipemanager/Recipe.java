@@ -85,4 +85,18 @@ public class Recipe implements RecipeInterface {
         this.image = n;
         RecipeManager.modifyRecipe(context, this, "image", n);
     }
+
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Recipe)) return false;
+        Recipe other = (Recipe) o;
+        return this.id == other.id;
+    }
+
+    @Override
+    public int hashCode() {
+        return Integer.hashCode(id);
+    }
 }
