@@ -57,14 +57,38 @@ public class SalesManager {
         Log.d("SaleManager", "addSale called, sales size: " + sales.size());
     }
 
-    public static void modifySale(Context context, Sale sale, String what, String n, int nn)
+    public static void modifySale(Context context, Sale sale, String what, int newRecipeId)
     {
         DBHandler db = DBHandler.getInstance(context);
         ContentValues cnt = new ContentValues();
-        if (n == null && nn != -1) {
-            cnt.put(what, nn);
-        }
-        else cnt.put(what, n);
+
+        cnt.put(what, newRecipeId);
+
+        db.getWritableDatabase().update(DBHandler.SALES,
+                cnt,
+                "id = ?",
+                new String[] {String.valueOf(sale.getId())});
+
+    }
+    public static void modifySale(Context context, Sale sale, String what, double newRating)
+    {
+        DBHandler db = DBHandler.getInstance(context);
+        ContentValues cnt = new ContentValues();
+
+        cnt.put(what, newRating);
+
+        db.getWritableDatabase().update(DBHandler.SALES,
+                cnt,
+                "id = ?",
+                new String[] {String.valueOf(sale.getId())});
+    }
+    public static void modifySale(Context context, Sale sale, String what, String newComment)
+    {
+        DBHandler db = DBHandler.getInstance(context);
+        ContentValues cnt = new ContentValues();
+
+        cnt.put(what, newComment);
+
         db.getWritableDatabase().update(DBHandler.SALES,
                 cnt,
                 "id = ?",

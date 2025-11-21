@@ -1,7 +1,12 @@
 package com.example.myapplication_test.backend.salesmanager;
 
+import android.content.Context;
+
 import com.example.myapplication_test.backend.recipemanager.Recipe;
 import com.example.myapplication_test.backend.recipemanager.RecipeManager;
+import com.example.myapplication_test.backend.usermanager.UserManager;
+
+import java.time.LocalDateTime;
 
 public class Sale {
 
@@ -40,6 +45,25 @@ public class Sale {
     public Recipe getRecipe() {return recipe;}
     public double getRating() {return rating;}
     public String getComment() {return comment;}
+
+    public void changeRecipe(Context context, Recipe recipe)
+    {
+        this.recipe_id = recipe.getId();
+        this.recipe = recipe;
+        SalesManager.modifySale(context, this, "recipe_id", recipe.getId());
+    }
+
+    public void changeRating(Context context, double n)
+    {
+        this.rating = n;
+        SalesManager.modifySale(context, this, "rating", n);
+    }
+
+    public void changeComment(Context context, String n)
+    {
+        this.comment = n;
+        SalesManager.modifySale(context, this, "comment", n);
+    }
 
 
 }
