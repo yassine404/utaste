@@ -61,6 +61,27 @@ public class Waiter_Activity extends AppCompatActivity {
             builder.show();
         });
 
+        Button btnVoirRecettes = findViewById(R.id.btnViewRecipes);
+        btnVoirRecettes.setOnClickListener(v -> {
+            Intent intent = new Intent(Waiter_Activity.this, SalesActivity.class);
+            startActivity(intent);
+        });
+
+        Button btnRecordSale = findViewById(R.id.btnRecordSale);
+        btnRecordSale.setOnClickListener(v -> {
+            Intent intent = new Intent(Waiter_Activity.this, RecordSaleActivity.class);
+            startActivity(intent);
+        });
+
+        Button btnBilanVentes = findViewById(R.id.btnSalesSummary);
+        btnBilanVentes.setOnClickListener(v -> {
+            Intent intent = new Intent(Waiter_Activity.this, SalesSummaryActivity.class);
+            startActivity(intent);
+        });
+
+
+
+
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());

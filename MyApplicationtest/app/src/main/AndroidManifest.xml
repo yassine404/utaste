@@ -5,6 +5,7 @@
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.INTERNET" />
+
     <application
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -15,7 +16,18 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.MyApplicationtest"
         tools:targetApi="31">
-
+        <activity
+            android:name=".SalesStatsAdapter"
+            android:exported="false" />
+        <activity
+            android:name=".SalesSummaryActivity"
+            android:exported="false" />
+        <activity
+            android:name=".RecordSaleActivity"
+            android:exported="false" />
+        <activity
+            android:name=".SalesActivity"
+            android:exported="false" />
         <activity
             android:name=".NutritionSummaryActivity"
             android:exported="false" />
