@@ -11,6 +11,8 @@ import com.example.myapplication_test.backend.recipemanager.Ingredient;
 import com.example.myapplication_test.backend.recipemanager.IngredientManager;
 import com.example.myapplication_test.backend.recipemanager.Recipe;
 import com.example.myapplication_test.backend.recipemanager.RecipeManager;
+import com.example.myapplication_test.backend.salesmanager.Sale;
+import com.example.myapplication_test.backend.salesmanager.SalesManager;
 import com.example.myapplication_test.backend.usermanager.Role;
 import com.example.myapplication_test.backend.usermanager.User;
 import com.example.myapplication_test.backend.usermanager.UserManager;
@@ -61,6 +63,12 @@ public class DBHandler extends SQLiteOpenHelper
     public static final String INGREDIENT_ID = "id";
     public static final String INGREDIENT_NAME = "name";
     public static final String INGREDIENT_BARCODE = "barcode";
+
+    public static final String SALES = "sales";
+    public static final String SALE_ID = "id";
+    public static final String SALE_RECIPE_ID = "recipe_id";
+    public static final String SALE_RATING = "rating";
+    public static final String SALE_COMMENT = "comment";
 
     private static DBHandler mockInstance = null;
 
@@ -130,6 +138,20 @@ public class DBHandler extends SQLiteOpenHelper
                 " TEXT" +
                 ")";
         db.execSQL(CR_TABLE_INGREDIENTS);
+
+        String CR_TABLE_SALES = "CREATE TABLE " +
+                SALES +
+                "("+
+                SALE_ID +
+                " INTEGER PRIMARY KEY," +
+                SALE_RECIPE_ID +
+                " INTEGER," +
+                SALE_RATING +
+                " DOUBLE," +
+                SALE_COMMENT +
+                " TEXT" +
+                ")";
+        db.execSQL(CR_TABLE_SALES);
     }
 
     @Override
@@ -137,9 +159,11 @@ public class DBHandler extends SQLiteOpenHelper
         db.execSQL("DROP TABLE IF EXISTS " + USERS);
         db.execSQL("DROP TABLE IF EXISTS " + RECIPES);
         db.execSQL("DROP TABLE IF EXISTS " + INGREDIENTS);
+        db.execSQL("DROP TABLE IF EXISTS " + SALES);
         UserManager.users.clear();
         RecipeManager.recipes.clear();
         IngredientManager.ingredients.clear();
+        SalesManager.sales.clear();
         onCreate(db);
     }
 
@@ -169,6 +193,11 @@ public class DBHandler extends SQLiteOpenHelper
             case INGREDIENTS -> {
                 cnt.put(INGREDIENT_NAME, (String) args[0]);
                 cnt.put(INGREDIENT_BARCODE, (String) args[1]);
+            }
+            case SALES -> {
+                cnt.put(SALE_RECIPE_ID, (String) args[0]);
+                cnt.put(SALE_RATING, (double) args[1]);
+                cnt.put(SALE_COMMENT, (String) args[1]);
             }
         }
         db.insert(table, null, cnt);
@@ -268,6 +297,30 @@ public class DBHandler extends SQLiteOpenHelper
         return ingredientList;
     }
 
+    public List<Sale> getAllSales() {
+        List<Sale> saleList = new ArrayList<>();
+        SQLiteDatabase db = this.getReadableDatabase();
+
+        Cursor cursor = db.query(DBHandler.SALES, null, null, null, null, null, null);
+
+        if (cursor.moveToFirst()) {
+            do {
+                int id = cursor.getInt(cursor.getColumnIndexOrThrow(DBHandler.SALE_ID));
+                int recipe_id = cursor.getInt(cursor.getColumnIndexOrThrow(DBHandler.SALE_RECIPE_ID));
+                double rating = cursor.getDouble(cursor.getColumnIndexOrThrow(DBHandler.SALE_RATING));
+                String comment = cursor.getString(cursor.getColumnIndexOrThrow(DBHandler.SALE_COMMENT));
+
+                Sale sale = new Sale(id, recipe_id, rating, comment);
+
+                saleList.add(sale);
+            } while (cursor.moveToNext());
+        }
+
+        cursor.close();
+        //db.close();
+        return saleList;
+    }
+
 
 //    public void deleteENTIREDatabase(Context context) //warning, irreversible
 //    {
@@ -305,6 +358,8 @@ public void deleteENTIREDatabase(Context context) // warning, irreversible
     RecipeManager.recipes.clear();
     db.execSQL("DELETE FROM "+ INGREDIENTS);
     IngredientManager.ingredients.clear();
+    db.execSQL("DELETE FROM "+ SALES);
+    SalesManager.sales.clear();
 
 
     Log.d("DBHandler", "Deleted database: Waiters removed, all recipes & ingredients deleted. Running new DB version: "+DATABASE_VERSION);
