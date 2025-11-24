@@ -16,8 +16,8 @@ import androidx.core.view.WindowInsetsCompat;
 
 import com.example.myapplication_test.backend.recipemanager.Recipe;
 import com.example.myapplication_test.backend.recipemanager.RecipeManager;
-import com.example.myapplication_test.backend.salemanager.Sale;
-import com.example.myapplication_test.backend.salemanager.SalesManager;
+import com.example.myapplication_test.backend.salesmanager.Sale;
+import com.example.myapplication_test.backend.salesmanager.SalesManager;
 import com.example.myapplication_test.backend.usermanager.users.Waiter;
 
 import java.util.List;
@@ -61,8 +61,8 @@ public class RecordSaleActivity extends AppCompatActivity {
 
             Waiter currentWaiter = (Waiter) SessionManager.currentUser; // Cast si vérifié
 
-            Sale sale = new Sale(rating, feedback, recipe, currentWaiter);
-            SalesManager.addSale(sale);
+            Sale sale = new Sale(recipe.getId(), rating, feedback);
+            SalesManager.addSale(this, recipe.getId(), rating, feedback);
 
             Toast.makeText(this, "Vente enregistrée !", Toast.LENGTH_SHORT).show();
             finish();
