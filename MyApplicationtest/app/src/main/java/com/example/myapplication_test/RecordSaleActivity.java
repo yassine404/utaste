@@ -57,7 +57,7 @@ public class RecordSaleActivity extends AppCompatActivity {
             }
 
             String feedback = etFeedback.getText().toString().trim();
-            int rating = Math.round(ratingBar.getRating());
+            double rating = Math.round(ratingBar.getRating());
 
             Waiter currentWaiter = (Waiter) SessionManager.currentUser; // Cast si vérifié
 

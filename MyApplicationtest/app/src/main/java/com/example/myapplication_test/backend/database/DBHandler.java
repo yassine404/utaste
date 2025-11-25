@@ -195,9 +195,9 @@ public class DBHandler extends SQLiteOpenHelper
                 cnt.put(INGREDIENT_BARCODE, (String) args[1]);
             }
             case SALES -> {
-                cnt.put(SALE_RECIPE_ID, (String) args[0]);
+                cnt.put(SALE_RECIPE_ID, (int) args[0]);
                 cnt.put(SALE_RATING, (double) args[1]);
-                cnt.put(SALE_COMMENT, (String) args[1]);
+                cnt.put(SALE_COMMENT, (String) args[2]);
             }
         }
         db.insert(table, null, cnt);

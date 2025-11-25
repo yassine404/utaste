@@ -69,13 +69,17 @@ public class RecipeManager {
         recipes.removeIf(r -> r.getId() == recipe.getId());
 
         List<Sale> sales = new ArrayList<>(SalesManager.getAllSales());
-        sales.removeIf(sale -> {
+        List<Sale> toDelete = new ArrayList<>();
+
+        for (Sale sale : sales) {
             if (sale.getRecipe().getId() == recipe.getId()) {
-                SalesManager.deleteSale(context, sale);
-                return true;
+                toDelete.add(sale);
             }
-            return false;
-        });
+        }
+
+        for (Sale sale : toDelete) {
+            SalesManager.deleteSale(context, sale);
+        }
         //db.close();
         Log.d("RecipeManager", "deleteRecipe called, recipes size: " + recipes.size());
     }
