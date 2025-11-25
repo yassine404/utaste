@@ -51,7 +51,7 @@ public class SalesRecipeAdapter extends RecyclerView.Adapter<SalesRecipeAdapter.
         holder.btnBilan.setOnClickListener(v -> {
             new Thread(() -> {
                 double[] bilan = RecipeManager.getBilanOfRecipe(recipe.getId());
-                String message = "Énergie : " + String.format("%.2f", bilan[0]) + " kcal"
+                String message = "Énergie : " + String.format("%.2f", bilan[0]) + " kj"
                         + "\nLipides : " + String.format("%.2f", bilan[1]) + " g"
                         + "\nGlucides : " + String.format("%.2f", bilan[2]) + " g"
                         + "\nSucres : " + String.format("%.2f", bilan[3]) + " g"
