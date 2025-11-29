@@ -3,6 +3,7 @@ package com.example.myapplication_test;
 import android.annotation.SuppressLint;
 import android.os.Bundle;
 import android.util.Log;
+import android.widget.AutoCompleteTextView;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Toast;
@@ -23,11 +24,16 @@ import com.example.myapplication_test.backend.recipemanager.IngredientManager;
 import com.example.myapplication_test.backend.recipemanager.Recipe;
 import com.example.myapplication_test.backend.recipemanager.RecipeManager;
 
+import java.util.List;
+
 public class AddEditIngredientActivity extends AppCompatActivity {
-    private EditText etTitle, etQuantity;
+    private AutoCompleteTextView actvIngredientTitle;
+    private EditText etQuantity;
     private int recipeId; // ID de la recette
     private Integer ingredientId; // null = mode ajout, non-null = mode édition
     private String scannedBarcode; // Code-barres scanné
+
+    private List<Ingredient> ingredientsList;
 
     private final ActivityResultLauncher<ScanOptions> barcodeLauncher = registerForActivityResult(
             new ScanContract(),
@@ -60,9 +66,15 @@ public class AddEditIngredientActivity extends AppCompatActivity {
 
         Log.d("AddEditIngredient", "RecipeId: " + recipeId + ", IngredientId: " + ingredientId);
 
-        etTitle = findViewById(R.id.etIngredientTitle);
+        actvIngredientTitle = findViewById(R.id.actvIngredientTitle);
         etQuantity = findViewById(R.id.etIngredientQuantity);
         Button btnScanQr = findViewById(R.id.btnScanQr);
+
+        // Barre de recherche : suggestions noms ingrédients
+        ingredientsList = IngredientManager.getAllIngredients();
+        String[] ingredientNames = ingredientsList.stream().map(Ingredient::getName).toArray(String[]::new);
+        android.widget.ArrayAdapter<String> adapter = new android.widget.ArrayAdapter<>(this, android.R.layout.simple_dropdown_item_1line, ingredientNames);
+        actvIngredientTitle.setAdapter(adapter);
 
         btnScanQr.setOnClickListener(v -> {
             ScanOptions options = new ScanOptions();
@@ -77,8 +89,8 @@ public class AddEditIngredientActivity extends AppCompatActivity {
         if (ingredientId != null) {
             Ingredient ingredient = IngredientManager.getIngredientById(ingredientId);
             if (ingredient != null) {
-                etTitle.setText(ingredient.getName());
-                etTitle.setEnabled(false); // Empêcher modification du nom en édition
+                actvIngredientTitle.setText(ingredient.getName());
+                actvIngredientTitle.setEnabled(false); // Empêcher modification du nom en édition
                 btnScanQr.setEnabled(false); // Désactiver scan en édition
             }
             etQuantity.setText(String.valueOf(currentQuantity));
@@ -86,11 +98,11 @@ public class AddEditIngredientActivity extends AppCompatActivity {
 
         Button btnSave = findViewById(R.id.btnSaveIngredient);
         btnSave.setOnClickListener(v -> {
-            String name = etTitle.getText().toString().trim();
+            String name = actvIngredientTitle.getText().toString().trim();
             int quantity;
 
             if (name.isEmpty()) {
-                etTitle.setError("Veuillez scanner ou sélectionner un ingrédient");
+                actvIngredientTitle.setError("Veuillez scanner ou sélectionner un ingrédient");
                 return;
             }
 
@@ -111,9 +123,16 @@ public class AddEditIngredientActivity extends AppCompatActivity {
 
             if (ingredientId == null) {
                 // MODE AJOUT : ajouter l'ingrédient à la recette
-                Ingredient ingredient = (scannedBarcode != null )
-                        ? IngredientManager.getIngredientByBarcode(scannedBarcode)
-                        : null;
+                Ingredient ingredient;
+                // Si on a scanné, tente de retrouver, sinon par sélection manuelle
+                if (scannedBarcode != null) {
+                    ingredient = IngredientManager.getIngredientByBarcode(scannedBarcode);
+                } else {
+                    ingredient = ingredientsList.stream()
+                            .filter(i -> i.getName().equals(name))
+                            .findFirst()
+                            .orElse(null);
+                }
 
                 if (ingredient != null) {
                     recipe.addIngredient(this, ingredient.getId(), quantity);
@@ -147,17 +166,15 @@ public class AddEditIngredientActivity extends AppCompatActivity {
         Ingredient existingIngredient = IngredientManager.getIngredientByBarcode(barcode);
 
         if (existingIngredient != null) {
-            // Ingrédient existe → afficher son nom
-            etTitle.setText(existingIngredient.getName());
+            actvIngredientTitle.setText(existingIngredient.getName());
             Toast.makeText(this, "Ingrédient trouvé : " + existingIngredient.getName(), Toast.LENGTH_SHORT).show();
         } else {
-            // Ingrédient n'existe pas → demander le nom
             showCreateIngredientDialog(barcode);
         }
     }
 
     /**
-     * Dialogue pour créer un nouvel ingrédient
+     * Dialogue pour créer un nouvel ingrédient si le code-barres n'existe pas
      */
     private void showCreateIngredientDialog(String barcode) {
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
@@ -165,16 +182,14 @@ public class AddEditIngredientActivity extends AppCompatActivity {
         builder.setMessage("Cet ingrédient n'existe pas. Entrez son nom :");
 
         final EditText input = new EditText(this);
-        input.setHint("Nom de l'ingrédient + Quantiter ");
+        input.setHint("Nom de l'ingrédient");
         builder.setView(input);
 
         builder.setPositiveButton("Créer", (dialog, which) -> {
             String ingredientName = input.getText().toString().trim();
             if (!ingredientName.isEmpty()) {
-                // Créer l'ingrédient dans la base globale
                 IngredientManager.addIngredient(this, ingredientName, barcode);
-                Log.d("test", "test ingredient id added new: "+String.valueOf(IngredientManager.getIngredientByBarcode(barcode).getId()));
-                etTitle.setText(ingredientName);
+                actvIngredientTitle.setText(ingredientName);
                 Toast.makeText(this, "Ingrédient créé : " + ingredientName, Toast.LENGTH_SHORT).show();
             } else {
                 Toast.makeText(this, "Nom invalide", Toast.LENGTH_SHORT).show();

@@ -18,8 +18,8 @@
             android:text="Scanner QR Code" />
 
         <!-- Saisie du titre de l’ingrédient -->
-        <EditText
-            android:id="@+id/etIngredientTitle"
+        <AutoCompleteTextView
+            android:id="@+id/actvIngredientTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:hint="Titre de l’ingrédient"

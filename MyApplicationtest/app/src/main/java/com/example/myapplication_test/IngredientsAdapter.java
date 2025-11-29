@@ -24,7 +24,7 @@ public class IngredientsAdapter extends RecyclerView.Adapter<IngredientsAdapter.
     private final Listener listener;
     private boolean showEditAndQuantity;
 
-    public IngredientsAdapter(List<Ingredient> ingredients, HashMap<Integer, Integer> quantitiesMap, boolean showEditAndQuantity,Listener listener) {
+    public IngredientsAdapter(List<Ingredient> ingredients, HashMap<Integer, Integer> quantitiesMap, boolean showEditAndQuantity, Listener listener) {
         this.ingredients = ingredients;
         this.quantitiesMap = quantitiesMap;
         this.listener = listener;
@@ -58,6 +58,29 @@ public class IngredientsAdapter extends RecyclerView.Adapter<IngredientsAdapter.
             holder.btnEdit.setVisibility(View.GONE);
             holder.tvQuantity.setVisibility(View.GONE);
         }
+
+        // Bouton Info nutritionnelle
+        holder.btnInfo.setOnClickListener(v -> {
+            new Thread(() -> {
+                double[] facts = ingredient.getNutritionalFacts();
+                String message =
+                        "Énergie : " + String.format("%.2f", facts[0]) + " kj"
+                                + "\nLipides : " + String.format("%.2f", facts[1]) + " g"
+                                + "\nGlucides : " + String.format("%.2f", facts[2]) + " g"
+                                + "\nSucres : " + String.format("%.2f", facts[3]) + " g"
+                                + "\nProtéines : " + String.format("%.2f", facts[4]) + " g"
+                                + "\nQuantité : " + String.format("%.2f", facts[5]);
+
+                android.os.Handler mainHandler = new android.os.Handler(android.os.Looper.getMainLooper());
+                mainHandler.post(() -> {
+                    new android.app.AlertDialog.Builder(v.getContext())
+                            .setTitle("Infos nutritionnelles")
+                            .setMessage(message)
+                            .setPositiveButton("Fermer", null)
+                            .show();
+                });
+            }).start();
+        });
     }
 
     @Override
@@ -67,7 +90,7 @@ public class IngredientsAdapter extends RecyclerView.Adapter<IngredientsAdapter.
 
     public static class ViewHolder extends RecyclerView.ViewHolder {
         TextView tvTitle, tvQuantity;
-        Button btnEdit, btnDelete;
+        Button btnEdit, btnDelete, btnInfo;
 
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -75,6 +98,7 @@ public class IngredientsAdapter extends RecyclerView.Adapter<IngredientsAdapter.
             tvQuantity = itemView.findViewById(R.id.tvIngredientQuantity);
             btnEdit = itemView.findViewById(R.id.btnEditIngredient);
             btnDelete = itemView.findViewById(R.id.btnDeleteIngredient);
+            btnInfo = itemView.findViewById(R.id.btnIngredientInfo);
         }
     }
 
