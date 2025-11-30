@@ -17,6 +17,7 @@ import androidx.core.view.WindowInsetsCompat;
 import com.example.myapplication_test.backend.database.DBHandler;
 import com.example.myapplication_test.backend.recipemanager.IngredientManager;
 import com.example.myapplication_test.backend.recipemanager.RecipeManager;
+import com.example.myapplication_test.backend.salesmanager.SalesManager;
 import com.example.myapplication_test.backend.usermanager.Role;
 import com.example.myapplication_test.backend.usermanager.User;
 import com.example.myapplication_test.backend.usermanager.UserManager;
@@ -32,6 +33,7 @@ public class Login_Activity extends AppCompatActivity {
         IngredientManager.loadIngredientsFromDB(this);
         RecipeManager.loadRecipesFromDB(this);
         UserManager.loadUsersFromDB(this);
+        SalesManager.loadSalesFromDB(this);
      if (UserManager.getAllUsers().isEmpty()) { //default accounts if database is empty or reset
          UserManager.addUser(this, "admin", "admin-pwd", "admin@example.com", Role.ADMIN);
          UserManager.addUser(this, "chef", "chef-pwd", "chef@example.com", Role.CHEF);

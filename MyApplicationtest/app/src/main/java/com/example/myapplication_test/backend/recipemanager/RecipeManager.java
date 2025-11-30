@@ -5,6 +5,8 @@ import android.content.Context;
 import android.util.Log;
 
 import com.example.myapplication_test.backend.database.DBHandler;
+import com.example.myapplication_test.backend.salesmanager.Sale;
+import com.example.myapplication_test.backend.salesmanager.SalesManager;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -58,13 +60,26 @@ public class RecipeManager {
         //db.close();
     }
 
-    public static void deleteRecipe(Context context, Recipe recipe)
+    public static void deleteRecipe(Context context, Recipe recipe) // also deletes all sales of recipe
     {
         DBHandler db = DBHandler.getInstance(context);
         db.getWritableDatabase().delete(DBHandler.RECIPES,
                 "id = ?",
                 new String[] {String.valueOf(recipe.getId())});
         recipes.removeIf(r -> r.getId() == recipe.getId());
+
+        List<Sale> sales = new ArrayList<>(SalesManager.getAllSales());
+        List<Sale> toDelete = new ArrayList<>();
+
+        for (Sale sale : sales) {
+            if (sale.getRecipe().getId() == recipe.getId()) {
+                toDelete.add(sale);
+            }
+        }
+
+        for (Sale sale : toDelete) {
+            SalesManager.deleteSale(context, sale);
+        }
         //db.close();
         Log.d("RecipeManager", "deleteRecipe called, recipes size: " + recipes.size());
     }
