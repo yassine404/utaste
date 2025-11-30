@@ -1,21 +1,20 @@
 # Projet SEG2505 | Groupe 16
-*Progrès: Livrable 3/4*
+*Progrès: Livrable 4/4 - VERSION FINALE*
 
 ## Description du projet
-uTaste est une application Android de gestion de restaurant offrant un contrôle d'accès basé sur les rôles pour les administrateurs, les chefs et les serveurs. Ce livrable (Livrable 1) se concentre sur l'authentification des utilisateurs et la gestion de base des utilisateurs.
+uTaste est une application Android de gestion de restaurant offrant un contrôle d'accès basé sur les rôles pour les administrateurs, les chefs et les serveurs. Cette version finale (Livrable 4) complète le système avec toutes les fonctionnalités du rôle Vendeur (Waiter), incluant la visualisation des recettes, l'enregistrement des ventes et le bilan des ventes.
 
 ---
 
-## Livrable 3
+## Livrable 4
 
 ### Les mises à jour
-- Intégration API OpenFoodFacts : Récupération automatique des informations nutritionnelles via codes-barres
-- Calcul du bilan nutritionnel : Calcul automatique des valeurs nutritionnelles pour les recettes complètes
-- Interface utilisateur améliorée pour les Serveurs : Accès en lecture seule aux recettes et informations nutritionnelles
-- Tests unitaires complets : Ajout de tests pour les recettes, ingrédients et calculs nutritionnels
-- Support de test avec mocking : Intégration de Mockito et Robolectric pour les tests
-- Validation des ingrédients : Vérification si un ingrédient est utilisé avant suppression
-- Affichage des informations nutritionnelles : Nouvelle activité dédiée pour visualiser les valeurs nutritionnelles
+- Visualisation des recettes avec bilan calorique : Les serveurs peuvent consulter toutes les recettes avec leurs informations nutritionnelles
+- Enregistrement des ventes : Système complet pour enregistrer une vente avec note (1-5 étoiles) et appréciation textuelle
+- Bilan des ventes : Interface de statistiques affichant le nombre de ventes et la note moyenne par recette
+- Agrégation des données : Méthode getAllSoldRecipes() qui calcule automatiquement les statistiques de ventes
+- Cascade delete : Suppression automatique des ventes associées lors de la suppression d'une recette
+- Nouvelle interface dédiée au rôle Serveur (Waiter)
 
 ### Fonctionnalités actuelles
 - Authentification des utilisateurs : Système de connexion sécurisé avec validation d'email et mot de passe
@@ -42,6 +41,22 @@ uTaste est une application Android de gestion de restaurant offrant un contrôle
   - Modifier les quantités d'ingrédients dans une recette (en %)
   - Supprimer des ingrédients d'une recette
   - Système de codes-barres pour identifier les ingrédients
+- Gestion des ventes (Serveur uniquement) :
+  - Voir la liste complète des recettes avec images et descriptions
+  - Consulter le bilan calorique pour chaque recette
+  - Visualiser les informations nutritionnelles détaillées
+  - Enregistrer une vente pour une recette
+  - Attribuer une note (1 à 5 étoiles)
+  - Ajouter un commentaire textuel
+  - Sauvegarder la vente dans la base de données
+- Bilan des ventes (Serveur uniquement) :
+  - Voir le nombre total de ventes par recette
+  - Voir la note moyenne par recette
+  - Affichage visuel des images et statistiques
+  - Agrégation automatique via getAllSoldRecipes()
+  - Mise à jour dynamique après chaque vente
+- Suppression en cascade :
+  - Les ventes associées à une recette sont automatiquement supprimées lorsque la recette est supprimée
 - Gestion des mots de passe :
   - Fonctionnalité de changement de mot de passe pour les rôles Chef et Serveur
 - Gestion de session : Suit l'utilisateur actuellement connecté
@@ -54,7 +69,7 @@ uTaste est une application Android de gestion de restaurant offrant un contrôle
   - Utilisation de Robolectric pour les tests Android
 
 ### Détails
-La priorité pour ce livrable est d’intégrer toutes les fonctionnalités avancées du rôle de Chef, notamment la récupération d’informations nutritionnelles pertinentes pour chaque ingrédient à partir de l’identifiant obtenu via le QR code. Le système affiche désormais ces données sous forme de liste détaillant au moins cinq paramètres fournis par OpenFoodFacts. Il calcule également automatiquement le bilan énergétique ainsi que les valeurs en glucides, lipides et protéines pour chaque recette selon les proportions déclarées. Enfin, des tests unitaires JUnit ont été ajoutés pour valider la gestion des instances de « vendeur » et la gestion complète des ingrédients, incluant le calcul nutritionnel.
+Ce livrable final complète l’application avec un système de ventes fonctionnel permettant aux serveurs d’enregistrer des ventes et d’en consulter les statistiques. L’interface Waiter permet maintenant d’accéder aux recettes, de visualiser leurs bilans nutritionnels, puis d’ajouter une vente associée à une note et un commentaire. Le système génère automatiquement les statistiques de ventes et applique la suppression en cascade lorsque des recettes sont supprimées. Les tests unitaires existants ont été conservés et validés.
 
 ---
 
@@ -130,7 +145,39 @@ Test 1 : Gestion des recettes avec informations nutritionnelles (Chef)
    - `sugars for 100g: X.XX g`
    - `proteins for 100g: X.XX g`
 
-Test 2 : Gestion des utilisateurs (Administrateur)
+Test 1 : Gestion des ventes et visualisation des recettes (Serveur)
+
+1. L'utilisateur se déconnecte
+2. Il se connecte avec les identifiants Serveur.
+3. Il accède à la section "Voir les recettes" :
+  - Toutes les recettes enregistrées s’affichent
+  - Chaque recette montre son image, son nom et sa description
+4. Il sélectionne une recette et consulte le bilan nutritionnel :
+  - Énergie (kJ) pour la recette totale
+  - Lipides (g) pour la recette totale
+  - Glucides (g) pour la recette totale
+  - Sucres (g) pour la recette totale
+  - Protéines (g) pour la recette totale
+  - Les informations s’appuient sur les ingrédients et proportions définis
+5. Il retourne à l’interface Serveur et clique sur "Enregistrer une vente" :
+  - Une liste déroulante contenant toutes les recettes apparaît
+  - Il sélectionne une recette
+  - Il attribue une note à l’aide de la barre d’étoiles (ex : 4 étoiles)
+  - Il saisit un commentaire (ex : « Très apprécié par le client »)
+  - Il valide l’enregistrement de la vente
+6. Il reçoit un message de confirmation indiquant que la vente a été enregistrée avec succès.
+7. L'utilisateur accède ensuite à la section "Bilan des ventes" :
+  - La liste des recettes vendues apparaît
+  - Pour chaque recette, le système affiche :
+  - Le nombre total de ventes
+  - La note moyenne affichée au format X.XX/5
+  - L’image associée à la recette
+8. L’utilisateur enregistre plusieurs ventes pour la même recette puis retourne au bilan :
+  - Le nombre de ventes augmente correctement
+  - La note moyenne est recalculée selon les nouvelles entrées
+9. Le test est considéré comme réussi si toutes les étapes ci-dessus fonctionnent sans erreur et si les ventes sont correctement sauvegardées et affichées.
+
+Test 3 : Gestion des utilisateurs (Administrateur)
 
 1. L'utilisateur se déconnecte
 2. Il se connecte avec les identifiants Admin
@@ -150,6 +197,7 @@ Test 2 : Gestion des utilisateurs (Administrateur)
 - Pas d'erreur au lancement de l'application
 - L'authentification fonctionne pour les trois rôles (Admin, Chef, Serveur)
 - Les recettes peuvent être créées, modifiées et supprimées par le Chef
+- Gestion complète des ventes par les serveurs
 - Les codes-barres sont correctement scannés et les ingrédients ajoutés
 - Les informations nutritionnelles sont récupérées depuis l'API OpenFoodFacts
 - Le bilan nutritionnel est calculé correctement selon les proportions
@@ -181,16 +229,21 @@ Le dossier MateriauxSupplementaires contient :
 - Diagramme de classes complet
 - Diagramme de classes pour les fonctionnalités du livrable 1
 - Diagramme de classes pour les fonctionnalités du livrable 2
-- NOUVEAU : Diagramme de classes pour les fonctionnalités du livrable 3
+- Diagramme de classes pour les fonctionnalités du livrable 3
+- NOUVEAU : Diagramme de classes pour les fonctionnalités du livrable 4
 - Diagramme d'activité complet
 - Diagramme d'activité pour les fonctionnalités du Livrable 1
 - Diagramme d'activité pour les fonctionnalités du Livrable 2
-- NOUVEAU : Diagramme d'activité pour les fonctionnalités du livrable 3
+- Diagramme d'activité pour les fonctionnalités du Livrable 3
+- NOUVEAU : Diagramme d'activité pour les fonctionnalités du livrable 4
 - Dossier de diagrammes de séquence pour les nouveaux fonctionalités
 - Vidéo de démonstration pour le livrable 1
 - Vidéo de démonstration pour le livrable 2
-- NOUVEAU : Vidéo de démonstration pour le livrable 3
-
+- Vidéo de démonstration pour le livrable 3
+- NOUVEAU : Vidéo de démonstration pour le livrable 4
+- NOUVEAU : Vidéo de démonstration pour le livrable 5
+- NOUEVAU : Diapositives pour le livrable 5
+- NOUVEAU : Rapport final
 ---
 
 ## Auteurs
@@ -204,3 +257,4 @@ Le dossier MateriauxSupplementaires contient :
 - Livrable 1 - Tag: `deliverable-1`
 - Livrable 2 - Tag: `deliverable-2`
 - Livrable 3 - Tag: `deliverable-3`
+- Livrable 4 - Tag: `deliverable-4`

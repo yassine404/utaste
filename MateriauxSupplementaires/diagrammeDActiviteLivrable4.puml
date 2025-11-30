@@ -1,0 +1,247 @@
+@startuml uTaste_diagramme_d_activite_livrable_4
+
+|Main|
+start
+:Open application;
+
+:Load data from DB:
+- IngredientManager.loadIngredientsFromDB()
+- RecipeManager.loadRecipesFromDB()
+- UserManager.loadUsersFromDB()
+- SalesManager.loadSalesFromDB();
+
+if (Database empty?) then (yes)
+  :Create default accounts;
+endif
+
+:Enter email 
+and password;
+
+:Validate fields;
+
+if (Fields\nempty?) then (yes)
+  :Display error\n"Fill all fields";
+  stop
+endif
+
+-[hidden]->
+:Call\nUserManager.authenticate();
+
+if (Authentication\nsuccessful?) then (no)
+  :Display error\n"Incorrect email\nor password";
+  stop
+endif
+
+-[hidden]->
+:Store user in\nSessionManager;
+
+:Retrieve user role;
+
+if (Role?) then (ADMIN)
+  
+  :Access Admin\ninterface;
+  
+  partition "Admin Features" {
+    fork
+      :View user list;
+    fork again
+      :Add a user;
+      :Open\nEditServeurActivity;
+      :Enter name, email,\npassword, role;
+      if (Validation\nOK?) then (yes)
+        :UserManager.addUser();
+        :Refresh list;
+      else (no)
+        :Display validation\nerrors;
+      endif
+    fork again
+      :Edit a user;
+      :Open\nEditServeurActivity\nwith data;
+      :Modify information;
+      if (Validation\nOK?) then (yes)
+        :Update User;
+        :Refresh item;
+      else (no)
+        :Display validation\nerrors;
+      endif
+    fork again
+      :Delete a user;
+      :UserManager.deleteUser();
+      :Remove from list;
+      :Refresh display;
+    fork again
+      :Reset database;
+      :Show confirmation\ndialog;
+      if (Confirmed?) then (yes)
+        :DBHandler.deleteENTIREDatabase();
+        :Restart application;
+        stop
+      else (no)
+        :Cancel;
+      endif
+    fork again
+      :Log out;
+      :Return to\nLogin_Activity;
+      stop
+    endfork
+  }
+  
+elseif (Role?) then (CHEF)
+  
+  :Access Chef\ninterface;
+  
+  partition "Chef Features" {
+    fork
+      :Manage Recipes;
+      :Open RecipeListActivity;
+      partition "Recipe Management" {
+        fork
+          :View recipe list;
+        fork again
+          :Add new recipe;
+          :Open EditRecipeActivity;
+          :Enter name, description;
+          :Select image from gallery;
+          if (Validation OK?) then (yes)
+            :RecipeManager.addRecipe();
+            :Refresh list;
+          else (no)
+            :Display errors;
+          endif
+        fork again
+          :Edit recipe;
+          :Open EditRecipeActivity\nwith data;
+          :Modify information;
+          if (Validation OK?) then (yes)
+            :Recipe.changeName();
+            :Recipe.changeDescription();
+            :Recipe.changeImage();
+            :Refresh list;
+          else (no)
+            :Display errors;
+          endif
+        fork again
+          :Delete recipe;
+          :RecipeManager.deleteRecipe();
+          :Remove from list;
+        fork again
+          :Manage ingredients;
+          :Open IngredientsActivity;
+          partition "Ingredient Management" {
+            fork
+              :View ingredient list\nfor recipe;
+            fork again
+              :Add ingredient;
+              :Open AddEditIngredientActivity;
+              :Scan barcode or\nenter manually;
+              if (Ingredient exists?) then (yes)
+                :Display ingredient name;
+              else (no)
+                :Show dialog to\ncreate ingredient;
+                :IngredientManager.addIngredient();
+              endif
+              :Enter quantity;
+              if (Validation OK?) then (yes)
+                :Recipe.addIngredient();
+                :Refresh list;
+              else (no)
+                :Display errors;
+              endif
+            fork again
+              :Edit ingredient quantity;
+              :Open AddEditIngredientActivity\nwith data;
+              :Modify quantity;
+              if (Validation OK?) then (yes)
+                :Recipe.modifyIngredientQuantity();
+                :Refresh list;
+              else (no)
+                :Display errors;
+              endif
+            fork again
+              :Delete ingredient;
+              :Recipe.removeIngredient();
+              :Remove from list;
+            endfork
+          }
+        fork again
+          :View nutritional info;
+          :Open NutritionSummaryActivity;
+          :RecipeManager.getBilanOfRecipe();
+          :Display nutritional facts;
+        endfork
+      }
+    fork again
+      :Change password;
+      :Display input\ndialog;
+      :Enter new\npassword;
+      if (Password\nnot empty?) then (yes)
+        :currentUser.changePass();
+      else (no)
+        :Display error;
+      endif
+    fork again
+      :Log out;
+      :Return to\nLogin_Activity;
+      stop
+    endfork
+  }
+  
+else (WAITER)
+  
+  :Access Waiter\ninterface;
+  
+  partition "Waiter Features" {
+    fork
+      :View recipes;
+      :Open SalesActivity;
+      :Display all recipes\nwith descriptions;
+      partition "Recipe Details" {
+        :Select recipe;
+        :View nutritional info;
+        :RecipeManager.getBilanOfRecipe();
+        :Display nutritional facts\nin dialog;
+      }
+    fork again
+      :Record Sale;
+      :Open RecordSaleActivity;
+      partition "Sale Recording" {
+        :Select recipe\nfrom dropdown;
+        :Enter rating\n(1-5 stars);
+        :Enter feedback\n(comment);
+        if (Validation\nOK?) then (yes)
+          :SalesManager.addSale();
+          :Display success\nmessage;
+        else (no)
+          :Display validation\nerrors;
+        endif
+      }
+    fork again
+      :View Sales Summary;
+      :Open SalesSummaryActivity;
+      :SalesManager.getAllSoldRecipes();
+      partition "Sales Statistics" {
+        :Display list of\nsold recipes;
+        :Show sales count\nper recipe;
+        :Show average rating\nper recipe;
+      }
+    fork again
+      :Change password;
+      :Display input\ndialog;
+      :Enter new\npassword;
+      if (Password\nnot empty?) then (yes)
+        :currentUser.changePass();
+      else (no)
+        :Display error;
+      endif
+    fork again
+      :Log out;
+      :Return to\nLogin_Activity;
+      stop
+    endfork
+  }
+  
+endif
+
+stop
+
+@enduml
